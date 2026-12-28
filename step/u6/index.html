@@ -712,7 +712,7 @@ function end(){hush();played();
  if(CLASS){document.getElementById("again").onclick=()=>start(mode);document.getElementById("more").onclick=home}scrollTo(0,0)}
 // THE 12 TEXTBOOK GAMES of Step Unit 6 (Brian's card, Dec 28, 2026: "Yes, build all 12 days"). Plan + pages: step-unit-practice/Textbook_Match.
 // Rule: a game only uses Student Book pages that class finished before that app day's earliest date. Words and sentences are the book's or the lesson plan's. Our own pictures.
-const GAMES6=false; // false = only the test code (sample). true = every kid.
+const GAMES6=true; // LIVE for every kid since Dec 28, 2026 (Brian: "Yes, put them live"). false = only the test code.
 const GAME6={
  g1:{t:"Hide and find",p:"52-53",go:()=>where6()},
  g2:{t:"Find the pairs",p:"54-55",go:()=>pairs6([["mouse","one mouse"],["mouse*2","two mice"],["fish","one fish"],["fish*2","two fish"],["fox","one fox"],["fox*2","two foxes"]])},
