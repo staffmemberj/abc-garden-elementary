@@ -816,7 +816,7 @@ const icons=root=>{const w=document.createTreeWalker(root,4),L=[];while(w.nextNo
 icons(document.body);new MutationObserver(M=>{for(const m of M)for(const n of m.addedNodes)n.nodeType===3?n.parentNode&&R.test(n.data)&&icons(n.parentNode):n.nodeType===1&&icons(n)}).observe(document.body,{childList:true,subtree:true});
 // BACK arrow: one step up. Home and login screens go to the class page, a Fun day goes to the kid's garden.
 const top=document.querySelector('.top'),back=document.createElement('button');back.id='up';back.type='button';back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';top.prepend(back);
-if(APP==='step'){const M=document.querySelector('main'),see=()=>{back.hidden=!(/homemode|restmode/.test(M.className)||M.querySelector('.pwd'))};back.setAttribute('aria-label','Choose a class');back.onclick=()=>location.href='/';see();new MutationObserver(see).observe(M,{childList:true,attributes:true});return}
+if(APP==='step'){const M=document.querySelector('main'),see=()=>{back.hidden=!(/homemode|restmode/.test(M.className)||M.querySelector('.pwd'))};back.setAttribute('aria-label','Choose a class');back.onclick=()=>{let t;try{t=sessionStorage.getItem('abc-kid')}catch(e){}location.href=t?'/tester/':'/'};see();new MutationObserver(see).observe(M,{childList:true,attributes:true});return}
 {const day=ONLY&&WHO;back.setAttribute('aria-label',day?'My garden':'Choose a class');back.onclick=()=>location.href='/tester/';if(ASK)document.body.classList.add('ask')}
 const $=i=>document.getElementById(i),d=new URLSearchParams(location.search).get('d');
 $('back').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v16L5 12z"/></svg>';

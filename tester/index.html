@@ -29,7 +29,7 @@ main{align-self:start;text-align:left;gap:14px;max-width:560px}header{--w:560px}
 .d{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.w{display:grid;grid-template-columns:1fr 1fr;gap:8px}.l{display:grid;gap:8px}.w button,.d button{padding:6px 4px;font-size:16px}.l>button{justify-items:start;text-align:left;place-content:center start}.l small{font-weight:500;font-size:14px}
 </style></head><body>
 <header><button id="up" type="button" aria-label="Choose a class" onclick="location.href='/'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img src="/logo-vertical.png" alt="ABC Garden"></header>
-<main><h1>Tester</h1><button class="go" id="cg" type="button" onclick="location.href='/class/?t'">Class garden</button><div class="tabs" id="tabs"></div><div id="b" class="l"></div><p class="s" id="n"></p></main><svg id="scene" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/></svg>
+<main><h1>Tester</h1><button class="go" id="cg" type="button" onclick="location.href='/class/?t'">Class garden</button><div class="w" id="p"></div><div class="tabs" id="tabs"></div><div id="b" class="l"></div><p class="s" id="n"></p></main><svg id="scene" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/></svg>
 <script>{
 const M={"step": [{"u": "u5", "days": 8}, {"u": "u6", "days": 12}], "games": ["mix", "grow", "match", "pop", "chain", "ttt"], "fun": [{"u": "u8", "weeks": {"1": 4, "2": 4}}]},G={mix:"Unit words",grow:"Grow the garden",match:"Find the pairs",pop:"Pop the word",chain:"Find the change",ttt:"Tic-tac-toe"},$=i=>document.getElementById(i),T="teacher";
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},kid=v=>{try{v?sessionStorage.setItem("abc-kid","1"):sessionStorage.removeItem("abc-kid")}catch(e){}};
@@ -44,6 +44,11 @@ const acts={
  kid:a=>{a[0]==="fun"?fun():step();kid(true);location.href=a[0]==="fun"?`/fun/${M.fun.at(-1).u}/?home`:"/step/"},
  play:()=>{step();for(const s of M.step)put(`step-${s.u}-${T}`,{n:0,last:"",pick:"",pickDay:""});kid(true);location.href="/step/"},
  garden:a=>{garden(+a[0]);acts.play()},
+ // Open one pack, again and again: the next sticker, or the next golden animal. Packs still waiting are put away first, so only this one shows.
+ pack:a=>{const k=`step-garden-${T}`,g={n:0,seen:0,pos:{},vis:[],bush:"",done:[],hard:[],...get(k,{})},sp={};for(const i in g.sp||{})if(g.sp[i].s)sp[i]=g.sp[i];g.sp=sp;
+  if(a[0]==="gold"){let ids=Object.keys(sp).filter(i=>i[0]==="g");if(ids.length>6){ids.forEach(i=>delete sp[i]);ids=[]}const i="g2027-02-"+(10+ids.length);sp[i]={p:0};g.pos[i]=[[104,318],[262,318],[186,330],[60,250],[290,250],[140,250],[225,262]][ids.length];g.n=g.seen=Math.max(1,Math.min(g.n,g.seen))}
+  else{const s=Math.min(g.n,g.seen);g.seen=s>47?0:s;g.n=g.seen+1}
+  put(k,g);acts.play()},
  prizes:()=>{garden(8);const k=`step-garden-${T}`,g=get(k,{});g.seen=8;g.sp={"g2027-01-11":{p:0},u05:{p:0},c01:{p:0}};g.pos={"g2027-01-11":[104,318],u05:[186,312],c01:[262,262]};put(k,g);acts.play()},
  reset:()=>{wipe();garden(0);for(const s of M.step)put(`step-${s.u}-${T}`,{n:0,last:"",pick:"",pickDay:""});$("n").textContent="Done. Your code starts at Day 1 with an empty garden."}};
 const b=(t,act,small)=>`<button data-a="${act}"><span>${t}</span>${small?`<small>${small}</small>`:""}</button>`,U=u=>"Unit "+u.slice(1),R=n=>[...Array(n)].map((_,i)=>i+1);
@@ -54,8 +59,10 @@ const V={
  More:()=>`<h2>Play like a kid, day by day</h2><div class="w">${b("Step","kid step")}${b("Fun","kid fun")}</div><h2>A garden with this many things</h2><div class="d">${[1,8,24,48].map(n=>b(n,"garden "+n)).join("")}</div><h2>For parents</h2>${b("Setup page","url /start/","Icon, shapes, time, test reminder")}${b("The page a reminder opens","url /today/")}<div class="w">${b("Step guide","url /step/guide/")}${b("Fun guide","url /fun/guide/")}</div><h2>Start over</h2>${b("Clear my test code","reset")}`};
 step();fun(); // this phone remembers the test code, so the icon app opens the menu without the shapes
 let at="Step";try{at=V[sessionStorage.getItem("abc-tab")]?sessionStorage.getItem("abc-tab"):at}catch(e){}
+const wire=e=>e.onclick=()=>{const [f,...a]=e.dataset.a.split(" ");acts[f](a)};
+$("p").innerHTML=b("Open a sticker pack","pack")+b("Open a shiny pack","pack gold");$("p").querySelectorAll("button").forEach(wire);
 function show(){$("tabs").innerHTML=Object.keys(V).map(k=>`<button class="${k===at?"on":""}" data-t="${k}">${k}</button>`).join("");$("b").innerHTML=V[at]();$("n").textContent="";
  $("tabs").querySelectorAll("button").forEach(e=>e.onclick=()=>{at=e.dataset.t;try{sessionStorage.setItem("abc-tab",at)}catch(x){}show()});
- $("b").querySelectorAll("button").forEach(e=>e.onclick=()=>{const [f,...a]=e.dataset.a.split(" ");acts[f](a)})}
+ $("b").querySelectorAll("button").forEach(wire)}
 show();addEventListener("pageshow",e=>{if(e.persisted)kid(false)});
 }</script></body></html>
