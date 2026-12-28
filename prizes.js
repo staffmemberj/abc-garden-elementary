@@ -37,7 +37,7 @@ window.Prize=(()=>{
  const BOOK=false,PIC={garden:'<path d="M2 34Q24 22 46 34V46H2z" fill="#8fce7a"/><path d="M22 38V24h5v14z" fill="#9a6a3f"/><circle cx="24.500" cy="16" r="12" fill="#4fa64a"/><circle cx="20" cy="13" r="2.300" fill="#e5483f"/><circle cx="29" cy="17" r="2.300" fill="#e5483f"/><circle cx="23" cy="22" r="2.300" fill="#e5483f"/>',
   book:'<path d="M24 11C18 7 10 6 3 7v31c7-1 15 0 21 4c6-4 14-5 21-4V7c-7-1-15 0-21 4z" fill="#2b5f9c"/><path d="M24 13C19 10 12 9 6 9.500V35c6-.5 13 .5 18 3.500c5-3 12-4 18-3.500V9.500C36 9 29 10 24 13z" fill="#fff"/><path d="M24 13v25.500" stroke="#cfdbe4" stroke-width="2"/><circle cx="14.500" cy="22" r="5.500" fill="#ffbe00"/><path d="M33.500 29s-6-3.600-6-7.300c0-3.700 4.600-4.300 6-1.200c1.400-3.100 6-2.500 6 1.200c0 3.700-6 7.300-6 7.300z" fill="#e5483f"/>',
   machine:'<rect x="5" y="4" width="38" height="40" rx="8" fill="#2b5f9c"/><g fill="#ffbe00"><rect x="10" y="8" width="8" height="5" rx="2.500"/><rect x="20" y="8" width="8" height="5" rx="2.500"/></g><rect x="30" y="8" width="8" height="5" rx="2.500" fill="#1d4475"/><rect x="10" y="17" width="28" height="22" rx="5" fill="#fff"/><path d="M24 18.500q1.500 8 9.500 9.500q-8 1.500-9.500 9.500q-1.500-8-9.500-9.500q8-1.500 9.500-9.500z" fill="#ffbe00"/>'};
- const NAME={garden:"Garden",book:"Book",machine:"Machine"},see=(a,c)=>BOOK||c==="teacher";
+ const NAME={garden:"Garden",book:"Book",machine:"Shine"},see=(a,c)=>BOOK||c==="teacher";
  // here = garden, book or machine. o = {demo, again: what a tap on "you are here" does}
  function nav(here,a,c,o={}){if(!o.demo&&(!c||!see(a,c)))return;let old={};try{old=JSON.parse(sessionStorage.getItem("abc-book"))||{}}catch(e){}
   const p=here==="garden"?(a==="fun"?location.pathname+"?home":location.pathname):old.a===a&&old.p||`/${a}/`,keep=()=>{try{sessionStorage.setItem("abc-book",JSON.stringify({a,c,p}))}catch(e){}};if(!o.demo)keep();let n=document.getElementById("nv");if(!n){n=document.createElement("nav");n.id="nv";document.body.append(n);
@@ -50,8 +50,13 @@ body.homepage:has(#nv){padding-bottom:0!important}
   const go=k=>{if(k===here)return o.again&&o.again();if("speechSynthesis"in window)speechSynthesis.cancel();if(o.demo)return location.href=k==="garden"?"/tester/":`/${k}/?demo`;keep();
    if(k==="garden"){try{if(a==="fun")localStorage.setItem("funNow",JSON.stringify({c,t:Date.now()}));else sessionStorage.setItem("abc-go",c)}catch(e){}return location.href=p}location.href=`/${k}/`};
   n.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>go(Object.keys(PIC)[i]))}
+ // ONE FREE TURN in the shine machine for each unit, on the unit's first sticker (Brian, Dec 28: "like a free upgrade or something every unit"). after:1 = right after the 1st sticker of the unit; after:4 = after the 4th; on:false = no free turn.
+ // Used = that sticker is shiny, so nothing more has to be saved. Gives the sticker's key or null.
+ const FREE_TURN={on:true,after:1};
+ function free(G,a,c){if(!FREE_TURN.on||!see(a,c)||!Themes.on()||!G.seen||G.n>G.seen)return null;const it=Garden.lay(G).it.slice(0,G.seen),p=it[G.seen-1][0],k=it.map((x,i)=>x[0]===p?"i"+i:0).filter(Boolean)[FREE_TURN.after-1];return k&&!(G.sh||[]).includes(k)?k:null}
+ const MACHINE=()=>`<svg viewBox="0 0 48 48" aria-hidden="true">${PIC.machine}</svg>`;
  const bookBtn=(a,c)=>nav("garden",a,c);
- return {GOAL,EVENTS,nav,bookBtn,note,daily,ART,art,img,list,add,next,why,state,cls,inWeek,tick:(G,mon)=>(G.wk=[mon,inWeek(G,mon)+1])[1]}})();
+ return {GOAL,EVENTS,nav,free,MACHINE,bookBtn,note,daily,ART,art,img,list,add,next,why,state,cls,inWeek,tick:(G,mon)=>(G.wk=[mon,inWeek(G,mon)+1])[1]}})();
 
 // Picture cards: every picture gets the same AREA, so a tall cat isn't twice as big as a wide bat (Brian, Dec 28: "cat picture is too big").
 // --q = root of width/height, set as the picture loads. 1.31 and 1.22 = the widest and tallest pictures still fit the card.
