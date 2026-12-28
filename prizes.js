@@ -37,3 +37,10 @@ window.Prize=(()=>{
   const s=document.createElement("style");s.textContent="#bk{flex:none;width:40px;height:40px;min-height:0;padding:0;margin:0 6px 0 auto;border:0;border-radius:50%;background:#2b5f9c;display:grid;place-items:center;box-shadow:0 2px 0 #1d4475;cursor:pointer}#bk svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}body:not(:has(.gbox)) #bk{display:none}header:has(#bk) img{margin-right:0}";document.head.append(s);const l=h.querySelector("img");l.after(b)}
   b.onclick=()=>{try{sessionStorage.setItem("abc-book",JSON.stringify({a,c}))}catch(e){}location.href="/book/"}}
  return {GOAL,EVENTS,bookBtn,note,daily,ART,art,img,list,add,next,why,state,cls,inWeek,tick:(G,mon)=>(G.wk=[mon,inWeek(G,mon)+1])[1]}})();
+
+// Picture cards: every picture gets the same AREA, so a tall cat isn't twice as big as a wide bat (Brian, Dec 28: "cat picture is too big").
+// --q = root of width/height, set as the picture loads. 1.31 and 1.22 = the widest and tallest pictures still fit the card.
+document.addEventListener("load",e=>{const i=e.target;if(i.matches&&i.matches(".pics img,.gopts img,.quad img"))i.style.setProperty("--q",Math.min(1.31,Math.max(.82,Math.sqrt(i.naturalWidth/i.naturalHeight))))},true);
+(()=>{const s=document.createElement("style");s.textContent=`@supports(width:1cqw){.pics button{container-type:size}body .choices.pics img{inset:0;margin:auto;height:100%;width:calc(min(94cqw/1.31,90cqh/1.22)*var(--q,1))}
+.gopts.pic button{container-type:inline-size}.gopts.pic img{margin:auto;width:calc(min(100cqw/1.31,68px)*var(--q,1))}
+main .quad button{container-type:size}main .quad img{margin:auto;width:calc(min(100cqw/1.31,100cqh/1.22)*var(--q,1))}}`;(document.head||document.documentElement).append(s)})();
