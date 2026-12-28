@@ -11,9 +11,12 @@ window.abcSync=(()=>{
   b.day=day||(app==="step"?b.st.last:Object.values(b.done).sort().pop());
   if(b.g&&D.test(b.day||""))fetch(API+"/app/done",{method:"POST",body:JSON.stringify(b),keepalive:true}).catch(()=>{}) // offline: load() sends it the next time
  }
- // Event stickers that Brian sent (r.ev = {e01: day}) and, on a new phone, when each sticker was earned. True = something new.
+ // Event stickers that Brian sent (r.ev = {e01: day}, or day + "s" = the shiny one) and, on a new phone, when each sticker was earned. True = something new.
  const LOG=/^20\d\d-\d\d-\d\d(u\d{1,2}(w\d{1,2})?d\d{1,2})?$/,LK=/^(i\d{1,3}|v[a-z ]{1,20}|g20\d\d-\d\d-\d\d|[uce]\d\d)$/;
- function events(G,r){let y=false;for(const k in r.ev||{})if(/^e\d\d$/.test(k)&&D.test(r.ev[k])&&window.Prize&&Prize.EVENTS[+k.slice(1)-1]&&Prize.add(G,k,Prize.EVENTS[+k.slice(1)-1].day))y=true;return y}
+ function events(G,r){let y=false;for(const k in r.ev||{}){const m=/^(20\d\d-\d\d-\d\d)(s?)$/.exec(r.ev[k]),e=/^e\d\d$/.test(k)&&window.Prize&&Prize.EVENTS[+k.slice(1)-1];if(!m||!e)continue;
+   if(Prize.add(G,k,e.day))y=true;else if(!m[2]===!!G.sp[k].r||!m[2]&&G.sp[k].s)continue; // an opened shiny one is never taken away
+   if(m[2]){delete G.sp[k].r;delete G.sp[k].s}else G.sp[k].r=1;y=true} // regular, then shiny later = a new pack to open
+  return y}
  // True when this phone was behind and now has the newer days: the page then opens again.
  async function pull(app,code,unit){
   if(!ON)return false;let r;

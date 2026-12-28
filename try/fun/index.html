@@ -231,14 +231,14 @@ function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.s
  box.busy=()=>busy;if(o.book)Prize.bookBtn(...o.book);
  function draw(msg){const g0=G.n>G.seen,sp=!g0&&Prize.next(G),gift=g0||!!sp,last=placeOf(Math.max(0,G.n-(g0?0:1)));box.classList.add("gbox");
   box.innerHTML=`${scene(G,o,pl,o.next)}${pl>0?'<button class="gnav l" aria-label="Back">◀</button>':""}${pl<last&&!gift?'<button class="gnav r" aria-label="Next">▶</button>':""}
-  ${gift?`<button class="ggift${sp?" sp":""}" aria-label="Open your sticker pack">${pack(sp)}</button>`:""}
+  ${gift?`<button class="ggift${sp?" sp":""}" aria-label="Open your sticker pack">${pack(sp&&!sp.r)}</button>`:""}
   ${bushOn()&&pl===last?`<button class="gbush" aria-label="Who is hiding?"><svg viewBox="-44 -58 88 62">${p("M-38 0Q-46 -22 -28 -28Q-26 -50 -4 -46Q14 -58 24 -38Q44 -34 38 0z",G1)}<g class="eyes">${c(-9,-20,6.500,W)}${c(9,-20,6.500,W)}<circle cx="-8" cy="-19" r="2.800" fill="${I}"/><circle cx="10" cy="-19" r="2.800" fill="${I}"/></g></svg></button>`:""}
   <p class="glabel" aria-live="polite">${msg||(sp?"A special pack!":gift?"Open your stickers!":bushOn()&&pl===last?"Who is hiding?":o.next?count(G,pl):"")}</p>`;
   box.querySelectorAll(".gnav").forEach(b=>b.onclick=()=>{if(busy)return;pl+=b.classList.contains("r")?1:-1;draw()});
   const g=box.querySelector(".ggift"),b=box.querySelector(".gbush");if(g)g.onclick=sp?openSp:open;if(b)b.onclick=()=>{if(!busy)hide()};drag()}
  // a special present: the big picture first, then it finds its place
  async function openSp(){if(busy)return;const z=Prize.next(G);if(!z)return;busy=true;G.sp[z.k].s=1;pl=z.p;o.save();wake();draw(Prize.why(z));box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k="${z.k}"]`);e&&(e.style.visibility="hidden");
-  const b=tear(box,1,[z.src],z.m);await wait(2460);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(1450);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
+  const b=tear(box,z.r?0:1,[z.src],z.m);await wait(z.r?1760:2460);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(1450);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
  const label=t=>{const e=box.querySelector(".glabel");if(e)e.textContent=t};
  async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=placeOf(i);o.save();const isNew=i>0&&i%8===0&&i<ITEMS.length;wake();
   const [t]=item(i);draw(isNew?`Look! ${PLACES[pl].name}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${PLACES[pl].name}!`);await wait(300);if(!box.isConnected)return}
