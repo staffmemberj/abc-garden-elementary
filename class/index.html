@@ -156,7 +156,7 @@ async function open(){if(busy||D.n<=cur)return;busy=true;const from=cur,to=Math.
  const t=k===1&&name?`Look! ${name}!`:`Look! ${k} new things!`;$("h").textContent=t;await say(t);if(me!==run)return;
  if(cur%GOAL===0){const z=Prize.art("c",cur/GOAL-1),b=document.createElement("div");b.className="big";b.innerHTML=`<img src="${z.src}" alt="">`;const e=$("p").querySelector(`[data-k=c${z.i%Prize.ART.c.length}]`);e.style.visibility="hidden";$("p").lastChild.append(b);ding(1);const t=`We did it! Everyone gets ${z.t}!`;$("h").textContent=t;await say(t);await wait(500);if(me!==run)return;b.remove();e.style.visibility="";e.classList.add("born")}
  busy=false;$("g").disabled=D.n<=cur}
-async function get(){if(busy)return;try{D=DEMO?{n:20,g:[3,1],u:[2]}:await Prize.state(app);went=true}catch(e){went=false;D.n=Math.max(D.n,seen())}
+async function get(){if(busy)return;try{D=DEMO?{n:20,g:[3,1],u:[2]}:await(async()=>{for(let i=0;;i++)try{return await Prize.state(app)}catch(e){if(i>1)throw e;await wait(1200)}})();went=true}catch(e){went=false;D.n=Math.max(D.n,seen())}
  cur=Math.min(seen(),D.n);step=Math.ceil((D.n-cur)/5)||1;view=null;draw()}
 if(!app)choose();else{$("sw").textContent=DEMO?"Pretend class":name(app);if(!DEMO)$("sw").onclick=()=>location.href="/class/"+(Q.has("t")?"?t":"");get();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!DEMO)get()})}
 }</script></body></html>
