@@ -18,13 +18,13 @@ window.Prize=(()=>{
  let ids=0;const img=z=>{const a=`x="${-z.w/2-6}" y="${-z.h-6}" width="${z.w+12}" height="${z.h+12}"`,i=`<image href="${z.src}" ${a} preserveAspectRatio="xMidYMax meet"/>`;if(!z.m)return i;const m="foil"+ ++ids;
   return `${i}<mask id="${m}"><image href="${z.m}" ${a} preserveAspectRatio="xMidYMax meet"/></mask><linearGradient id="${m}g" x2="1" y2=".35"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient><g mask="url(#${m})" class="gfoil"><rect ${a} fill="url(#${m}g)"/></g>`};
  // the emptiest spot of that place, so nothing is covered
- function spot(G,p,z){const its=Garden.ITEMS.slice(p*8,p*8+8).filter(x=>x[2]>190).map((x,j)=>{const q=G.pos["i"+(p*8+j)]||[x[1],x[2]];return [q[0],q[1]-24]}).concat(list(G).filter(x=>x.p===p&&G.pos[x.k]).map(x=>[G.pos[x.k][0],G.pos[x.k][1]-x.h/2]));
+ function spot(G,p,z){const V=Garden.lay(G),its=V.it.map(([q,j],i)=>q===p&&[V.pl[p].items[j],i]).filter(x=>x&&x[0][2]>190).map(([x,i])=>{const q=G.pos["i"+i]||[x[1],x[2]];return [q[0],q[1]-24]}).concat(list(G).filter(x=>Garden.where(G,x,V)===p&&G.pos[x.k]).map(x=>[G.pos[x.k][0],G.pos[x.k][1]-x.h/2]));
   its.push([216,290]); // the bush
   let best=[170,300],b=-1;for(let y=z.h>90?250:215;y<=320;y+=10)for(let x=z.w/2+4;x<=336-z.w/2;x+=10){const m=Math.min(...its.map(q=>Math.hypot(q[0]-x,(q[1]-(y-z.h/2))*1.1)));if(m>b){b=m;best=[Math.round(x),y]}}return best}
  // G.log = when and for what each sticker was earned, for the sticker book: {i0: "2027-01-06u05d1", gfox..}. Written once, never changed.
  const jst=()=>new Date(Date.now()+324e5).toISOString().slice(0,10),note=(G,k,src,day)=>{G.log=G.log||{};G.log[k]=G.log[k]||(day||jst())+(src||"")};
  const daily=(G,src,pal)=>{note(G,"i"+(G.n-1),src);if(pal)note(G,"v"+pal,src)}; // one finished day: its sticker, and the animal that was hiding
- function add(G,k,day){G.sp=G.sp||{};if(G.sp[k])return false;note(G,k,"",day);const p=Garden.placeOf(Math.max(0,G.n-1));G.sp[k]={p};const z=list(G).find(x=>x.k===k);G.pos[k]=spot(G,p,z);return true}
+ function add(G,k,day){G.sp=G.sp||{};if(G.sp[k])return false;note(G,k,"",day);const p=Garden.placeOf(Math.max(0,G.n-1));G.sp[k]={p};const z=list(G).find(x=>x.k===k);G.pos[k]=spot(G,Garden.where(G,z),z);return true}
  const next=G=>list(G).find(x=>!x.s);
  const why=z=>z.type==="e"?z.r||z.up?`You came to ${EVENTS[z.i].name}!`:`You spoke English at ${EVENTS[z.i].name}!`:z.type==="g"?"You did every day this week!":z.type==="u"?"You finished the unit!":`Your class did ${GOAL*(z.i+1)} days together!`;
  const state=async app=>{const r=await(await fetch(`${API}/app/class?app=${app}`,{cache:"no-store",signal:AbortSignal.timeout?.(6000)})).json(),ok=a=>(Array.isArray(a)?a:[]).filter(x=>Number.isInteger(x)&&x>0).slice(0,40);if(!Number.isInteger(r.n))throw 0;return {n:r.n,g:ok(r.g),u:ok(r.u)}};
@@ -44,3 +44,32 @@ document.addEventListener("load",e=>{const i=e.target;if(i.matches&&i.matches(".
 (()=>{const s=document.createElement("style");s.textContent=`@supports(width:1cqw){.pics button{container-type:size}body .choices.pics img{inset:0;margin:auto;height:100%;width:calc(min(94cqw/1.31,90cqh/1.22)*var(--q,1))}
 .gopts.pic button{container-type:inline-size}.gopts.pic img{margin:auto;width:calc(min(100cqw/1.31,68px)*var(--q,1))}
 main .quad button{container-type:size}main .quad img{margin:auto;width:calc(min(100cqw/1.31,100cqh/1.22)*var(--q,1))}}`;(document.head||document.documentElement).append(s)})();
+
+// UNIT GARDENS (Brian, Dec 28: "make the sticker background match the unit theme" ... "Yes the stickers should match the unit too").
+// Each unit = one place with its own background and one sticker for each homework day, from the unit's words. s5 = Step Unit 5, f8 = Fun Unit 8.
+// NEW UNIT: art with themes/cut.py, a line here, then stickers.py. A unit without a line gets one of the old places.
+// A sticker keeps its number (i0, i1 ... = the order it was earned); G.log says which day it was for, and that gives its place and picture.
+window.Themes=(()=>{
+ const LIVE=false; // true = every kid. false = only the test code, until Brian has seen the pictures
+ // V = where the hiding animals stand. L = the stickers, in homework order: [name, picture, wide, high, x, y, 1 = an action: no "Look!"]
+ const T={
+ s5:{name:"The forest",V:[[110,264],[160,262],[212,260],[196,316],[106,320],[218,206],[152,316],[232,156]],L:[["a crab","crab",66,63,266,322],["a nest","nest",80,54,50,196],["a chick","chick",44,64,46,312],["a hive","hive",72,70,64,112],["an eagle","eagle",100,79,184,98],["a honeybee","honeybee",58,55,292,136],["an opossum","opossum",84,62,146,206],["a tree hollow","tree-hollow",68,98,288,242]]},
+ s6:{name:"The rainforest",V:[[70,258],[116,256],[162,258],[208,258],[254,256],[300,258],[24,262],[240,304],[86,122],[168,122],[252,122],[88,304]],L:[["an orangutan","orangutan",62,74,44,206],["a rainforest","rainforest",68,69,44,106],["a reserve","reserve",70,68,294,106],["teach","teach",64,73,210,206,1],["take care of","take-care-of",64,67,294,206,1],["miss","miss",56,69,210,104,1],["take a nap","take-a-nap",80,57,288,322,1],["put out","put-out",58,69,126,106,1],["a log","log",68,47,44,320],["a hut","hut",66,65,126,202],["a nut","nut",32,34,210,320],["a van","van",82,51,136,322]]},
+ f8:{name:"The playground",V:[[122,262],[172,264],[224,268],[120,318],[172,320],[226,320],[92,96],[246,102]],L:[["I can blow bubbles","bubbles",80,81,48,186],["I can roll a hoop","hoop",80,79,284,210],["I can bounce a balloon","bounce",46,95,130,200],["I can stack cups","cups",70,88,206,214],["a bird can fly","bird",84,62,166,84],["a fish can swim","fish",66,52,60,250],["I can hop","hop",52,77,292,314],["a spider can crawl","spider",66,56,56,322]]},
+ f9:{name:"The picnic",V:[[24,322],[70,318],[312,322],[262,322],[110,182],[172,184],[232,182],[212,108]],L:[["an apple","apple",50,57,40,262],["grapes","grapes",52,62,112,274],["a strawberry","strawberry",44,58,176,268],["a banana","banana",70,68,46,180],["pizza","pizza",68,69,236,272],["cheese","cheese",66,64,300,186],["cookies","cookies",58,50,170,325],["pancakes","pancakes",74,64,296,262]]}};
+ let code="",app="step",cur="";const on=()=>LIVE||code==="teacher";
+ const im=(k,w,h)=>`<image href="/stickers/t-${k}.webp" x="${-w/2-6}" y="${-h-6}" width="${w+12}" height="${h+12}" preserveAspectRatio="xMidYMax meet"/>`,memo={};
+ // {key,name,bg,dark,items:[[name,x,y,drawing,action]]}
+ const place=k=>{if(memo[k])return memo[k];const t=T[k],n=+k.slice(1);if(t&&t.L.length)return memo[k]={key:k,name:t.name,vis:t.V,bg:`<image href="/stickers/bg-${k}.webp" width="340" height="330" preserveAspectRatio="none"/>`,items:t.L.map(([a,f,w,h,x,y,v])=>[a,x,y,im(f,w,h),v])};
+  const o=(n+1)%6;return memo[k]={key:k,name:Garden.PLACES[o].name,bg:Garden.PLACES[o].bg,dark:o===5,items:Garden.ITEMS.slice(o*8,o*8+8)}};
+ const src=s=>{const m=/u(\d+)(?:w(\d+))?d(\d+)$/.exec(s||"");return m&&[(m[2]?"f":"s")+m[1],m[2]?(m[2]-1)*4+ +m[3]-1:m[3]-1]};
+ // which place and which sticker each finished day has: {pl:[places],it:[[place,sticker]]}
+ function view(G){const L=G.log||{},keys=[],used={},it=[],order=Object.keys(T).filter(k=>k[0]===app[0]&&T[k].L.length),put=(k,j)=>{if(!keys.includes(k)){keys.push(k);used[k]=[]}used[k].push(j);it.push([keys.indexOf(k),j])};
+  for(let i=0;i<G.n;i++){const s=src(L["i"+i]);if(s&&s[1]<place(s[0]).items.length&&!(used[s[0]]||[]).includes(s[1])){put(...s);continue}
+   // no note about the day (the tester's gardens): the next free sticker
+   let n=0,k,j=-1;for(;j<0;n++){k=order[n]||app[0]+(20+n);j=place(k).items.findIndex((_,x)=>!(used[k]||[]).includes(x))}put(k,j)}
+  if(cur&&!keys.includes(cur)&&(!keys.length||it.length===G.seen))keys.push(cur);if(!keys.length)keys.push(order[0]||app[0]+"20");
+  return {pl:keys.map(place),it}}
+ // the place of anything with a day in the log (animals, special stickers): where the kid was then
+ const when=(G,k,v)=>{const L=G.log||{},d=L[k]||"",s=src(d);if(s){const p=v.pl.findIndex(x=>x.key===s[0]);if(p>=0)return p}let p=0;v.it.forEach(([q],i)=>{const x=(L["i"+i]||"").slice(0,10);if(!x||!d||x<=d.slice(0,10))p=q});return p};
+ return {T,on,view,when,place,set:(a,c,u)=>{app=a||"step";code=c||"";cur=u||""}}})();

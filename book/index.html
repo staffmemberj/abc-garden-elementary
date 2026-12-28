@@ -38,7 +38,7 @@ header{--w:1200px}main{--bar:154px;max-width:1240px;align-self:start;gap:10px;pa
 .book .nav{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;min-height:0;border-radius:50%;background:#fff;color:var(--blue);padding:0;box-shadow:0 3px 0 #cfdbe4,0 4px 12px rgba(43,95,156,.25);z-index:4}.book .nav svg{width:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.nav.l{left:-14px}.nav.r{right:-14px}.turning .nav{visibility:hidden}
 /* the arrows sit in the empty corners at the bottom, so they never cover a sticker */
 .book .nav{top:auto;bottom:2%;margin:0;width:46px;height:46px}.book .nav.l{left:8px}.book .nav.r{right:8px}
-.pg{padding:3% 3.5% 2%;gap:1%}.pg h2{margin:0;font-size:clamp(17px,calc(var(--ph)*.052),26px);font-weight:800;line-height:1.3}.pg .c{font-size:15px;font-weight:800;line-height:1.3}
+.pg{padding:3% 3.5% 2%;gap:1%}.pg.tall .c{line-height:46px}.pg h2{margin:0;font-size:clamp(17px,calc(var(--ph)*.052),26px);font-weight:800;line-height:1.3}.pg .c{font-size:15px;font-weight:800;line-height:1.3}
 .pg.cover{background:var(--blue);display:grid;place-content:center;justify-items:center;gap:5%;color:#fff}.cover img{width:62%;background:#fff;border-radius:18px;padding:5% 6%}.cover p{font-size:clamp(22px,calc(var(--ph)*.07),34px);font-weight:800}
 .gr{flex:1;min-height:0;display:flex;flex-direction:column;gap:2%}.rw{flex:1;min-height:0;display:flex;justify-content:center;gap:2%}
 main .cell{flex:0 0 calc((100% - (var(--n) - 1)*2%)/var(--n));background:#f4f8fb;border-radius:14px;padding:6%;min-height:0;display:block;position:relative;height:100%}
@@ -88,7 +88,10 @@ const total=()=>ITEMS.length, placeOf=i=>Math.min(PLACES.length-1,i/8|0);
 const blank=()=>({n:0,seen:0,pos:{},vis:[],bush:"",done:[],hard:[]});
 // Past the last drawing, every new day brings another pot of flowers until more drawings are added.
 const item=i=>ITEMS[i]||["flowers",24+(i-ITEMS.length)%8*42,322,ITEMS[1][3]];
-const things=(G,pl)=>[...Array(G.seen).keys()].filter(i=>placeOf(i)===pl);
+const ON=()=>window.Themes&&Themes.on(),OLD=PLACES.map((p,k)=>({...p,dark:k===5,items:ITEMS.slice(k*8,k*8+8)}));
+const lay=G=>ON()?Themes.view(G):{pl:OLD.slice(0,placeOf(Math.max(0,G.n-1,G.seen-1))+1),it:Array.from({length:Math.max(G.n,G.seen)},(_,i)=>[placeOf(i),i<ITEMS.length?i%8:0])};
+const thing=(V,i)=>ON()||i<ITEMS.length?V.pl[V.it[i][0]].items[V.it[i][1]]:item(i);
+const where=(G,z,V=lay(G))=>z.p>50?-1:ON()?Themes.when(G,z.k,V):z.p; // the place of a special sticker
 // The sound of a pack (Brian, Dec 28: "more of a celebration style chime not just the correct answer noise"): it tears, notes run up, a big chord and sparkles. A special pack gets a longer one with ta-da.
 // wake() goes in the tap itself, because an iPhone only allows sound that starts from a tap. Lengths: normal 1.7 s, special 2.4 s; the voice waits for them.
 let AX;const wake=()=>{try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();if(AX.state!=="running")AX.resume()}catch(e){}};
@@ -100,21 +103,21 @@ function tada(s,c=AX){if(!c)return;try{const t0=c.currentTime+.02,out=c.createDy
  else{[523,784,1047,1319].forEach(f=>bell(f,.84,.86,.16));[2093,2637,3136].forEach((f,i)=>bell(f,.95+i*.09,.4,.05))}}catch(e){}}
 const PK=(s,p)=>`<img class="p${p[0]}" src="${ST(`pack${s?"-gold":""}-${p}`)}" alt="">`,pack=s=>`<span class="pk">${PK(s,"body")}${PK(s,"top")}</span>`;
 const tear=(box,s,L,foil)=>{wake();tada(s);const b=document.createElement("div");b.className="gopen";b.innerHTML=`${pack(s)}<div class="out n${L.length}">${L.map((u,i)=>`<span class="${foil?"foil":""}" style="--i:${i};--u:url('${foil||u}')"><img src="${u}" alt=""></span>`).join("")}</div>`;box.append(b);return b};
-const count=(G,pl)=>{const k=pl*8,n=Math.max(0,Math.min(8,G.seen-k));return `${PLACES[pl].name}: ${n} / 8`};
+const count=(G,pl)=>{const V=lay(G),p=V.pl[pl];return `${p.name}: ${V.it.filter((x,i)=>i<G.seen&&x[0]===pl).length} / ${p.items.length}`};
 const at=(G,k,d)=>G.pos[k]||d;
-function scene(G,o,pl,next){const L=[];
- things(G,pl).forEach(i=>{const [t,x,y,d]=item(i),q=at(G,"i"+i,[x,y]);L.push([item(i)[4]?-1:q[1],`<g data-k="i${i}" data-t="${t}" transform="translate(${q})"><g class="in">${G.sh&&G.sh.includes("i"+i)?d.replace(/\.webp/g,"-s.webp"):d}</g></g>`])});
- G.vis.forEach((a,j)=>{if(Math.min(PLACES.length-1,j/8|0)!==pl||!o.animals[a])return;const q=at(G,"v"+j,VIS[j%8]);L.push([q[1],`<g data-k="v${j}" data-t="${/^[aeiou]/.test(a)?"an":"a"} ${a}" transform="translate(${q})"><g class="in">${im("a-"+a,48,46)}</g></g>`])});
- Prize.list(G).forEach(z=>{if(z.p!==pl||!z.s)return;const q=at(G,z.k,[170,300]);L.push([q[1],`<g data-k="${z.k}" data-t="${z.t}" transform="translate(${q})"><g class="in gsp">${Prize.img(z)}</g></g>`])});
- if(o.me&&pl===placeOf(Math.max(0,G.seen-1))){const q=at(G,"me"+pl,ME);L.push([q[1],`<g data-k="me${pl}" data-t="${o.me.name}" transform="translate(${q})"><g class="in"><image href="${o.me.img}" x="-34" y="-62" width="68" height="64" preserveAspectRatio="xMidYMax meet"/></g></g>`])}
- let ghost="";if(next)for(let i=G.seen;i<ITEMS.length;i++)if(placeOf(i)===pl){const [,x,y,d]=ITEMS[i];ghost+=`<g class="ghost" transform="translate(${x} ${y})"><g filter="url(#shade${pl})" opacity="${pl===5?.22:.17}">${d}</g></g>`}
- return `<svg class="gscene" viewBox="0 0 340 330" role="img" aria-label="${PLACES[pl].name}"><defs><filter id="shade${pl}"><feColorMatrix values="${pl===5?"0 0 0 0 1 0 0 0 0 1 0 0 0 0 1":"0 0 0 0 .12 0 0 0 0 .15 0 0 0 0 .18"} 0 0 0 1 0"/></filter></defs>${PLACES[pl].bg}${ghost}${L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("")}</svg>`}
+function scene(G,o,pl,next){const L=[],V=ON()?lay(G):{...lay(G),pl:OLD},P=V.pl[pl],un=ON(),sky=q=>q[1]<(un?150:0);
+ [...Array(G.seen).keys()].filter(i=>V.it[i][0]===pl).forEach(i=>{const [t,x,y,d,f]=thing(V,i),q=at(G,"i"+i,[x,y]);L.push([!un&&f?-1:q[1],`<g data-k="i${i}" data-t="${t}" transform="translate(${q})"><g class="in">${G.sh&&G.sh.includes("i"+i)?d.replace(/\.webp/g,"-s.webp"):d}</g></g>`])});
+ let vn=0;G.vis.forEach((a,j)=>{if((un?Themes.when(G,"v"+a,V):Math.min(PLACES.length-1,j/8|0))!==pl||!o.animals[a])return;const q=at(G,"v"+j,(P.vis||VIS)[(un?vn++:j)%(P.vis||VIS).length]);L.push([q[1],`<g data-k="v${j}" data-t="${/^[aeiou]/.test(a)?"an":"a"} ${a}" transform="translate(${q})"><g class="in">${im("a-"+a,48,46)}</g></g>`])});
+ Prize.list(G).forEach(z=>{if(where(G,z,V)!==pl||!z.s)return;const q=at(G,z.k,[170,300]);L.push([q[1],`<g data-k="${z.k}" data-t="${z.t}" transform="translate(${q})"><g class="in gsp">${Prize.img(z)}</g></g>`])});
+ if(o.me&&pl===(G.seen?V.it[G.seen-1][0]:0)){const q=at(G,"me"+pl,ME);L.push([q[1],`<g data-k="me${pl}" data-t="${o.me.name}" transform="translate(${q})"><g class="in"><image href="${o.me.img}" x="-34" y="-62" width="68" height="64" preserveAspectRatio="xMidYMax meet"/></g></g>`])}
+ let ghost="";if(next)P.items.forEach(([,x,y,d],j)=>{if(V.it.some((v,i)=>i<G.seen&&v[0]===pl&&v[1]===j))return;ghost+=`<g class="ghost" transform="translate(${x} ${y})"><g filter="url(#shade${pl})" opacity="${P.dark?.22:un?.13:.17}">${d}</g></g>`})
+ return `<svg class="gscene" viewBox="0 0 340 330" role="img" aria-label="${P.name}"><defs><filter id="shade${pl}"><feColorMatrix values="${P.dark?"0 0 0 0 1 0 0 0 0 1 0 0 0 0 1":"0 0 0 0 .12 0 0 0 0 .15 0 0 0 0 .18"} 0 0 0 1 0"/></filter></defs>${P.bg}${ghost}${L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("")}</svg>`}
 // o: G, me {name,img}, animals {name:img}, save(), say(text) → promise, ding(ok), bush = may a hidden animal show today, review() → 3 questions, today() → date, onChange()
-function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.seen)pl=placeOf(G.seen);
+function show(box,o){const G=o.G;window.Themes&&Themes.set(o.book&&o.book[0],o.book&&o.book[1],o.unit);const pOf=i=>{const x=lay(G).it[i];return x?x[0]:lay(G).pl.length-1},name=()=>lay(G).pl[pl].name;let pl=G.n>G.seen?pOf(G.seen):ON()?lay(G).pl.length-1:pOf(Math.max(0,G.seen-1));
  const wait=ms=>new Promise(r=>setTimeout(r,ms));let busy=false;
  const bushOn=()=>!Prize.next(G)&&(typeof o.bush==="function"?o.bush():o.bush)&&G.n===G.seen&&G.seen>0&&G.vis.length>0&&G.bush!==o.today();
  box.busy=()=>busy;if(o.book)Prize.bookBtn(...o.book);
- function draw(msg){const g0=G.n>G.seen,sp=!g0&&Prize.next(G),gift=g0||!!sp,last=placeOf(Math.max(0,G.n-(g0?0:1)));box.classList.add("gbox");
+ function draw(msg){const g0=G.n>G.seen,sp=!g0&&Prize.next(G),gift=g0||!!sp,last=lay(G).pl.length-1;box.classList.add("gbox");
   box.innerHTML=`${scene(G,o,pl,o.next)}${pl>0?'<button class="gnav l" aria-label="Back">◀</button>':""}${pl<last&&!gift?'<button class="gnav r" aria-label="Next">▶</button>':""}
   ${gift?`<button class="ggift${sp?" sp":""}" aria-label="Open your sticker pack">${pack(sp&&!sp.r)}</button>`:""}
   ${bushOn()&&pl===last?`<button class="gbush" aria-label="Who is hiding?"><svg viewBox="-44 -58 88 62">${p("M-38 0Q-46 -22 -28 -28Q-26 -50 -4 -46Q14 -58 24 -38Q44 -34 38 0z",G1)}<g class="eyes">${c(-9,-20,6.500,W)}${c(9,-20,6.500,W)}<circle cx="-8" cy="-19" r="2.800" fill="${I}"/><circle cx="10" cy="-19" r="2.800" fill="${I}"/></g></svg></button>`:""}
@@ -122,13 +125,13 @@ function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.s
   box.querySelectorAll(".gnav").forEach(b=>b.onclick=()=>{if(busy)return;pl+=b.classList.contains("r")?1:-1;draw()});
   const g=box.querySelector(".ggift"),b=box.querySelector(".gbush");if(g)g.onclick=sp?openSp:open;if(b)b.onclick=()=>{if(!busy)hide()};drag()}
  // a special present: the big picture first, then it finds its place
- async function openSp(){if(busy)return;const z=Prize.next(G);if(!z)return;busy=true;G.sp[z.k].s=1;pl=z.p;o.save();wake();draw(Prize.why(z));box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k="${z.k}"]`);e&&(e.style.visibility="hidden");
+ async function openSp(){if(busy)return;const z=Prize.next(G);if(!z)return;busy=true;G.sp[z.k].s=1;pl=where(G,z);o.save();wake();draw(Prize.why(z));box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k="${z.k}"]`);e&&(e.style.visibility="hidden");
   const b=tear(box,z.r?0:1,[z.src],z.m);await wait(z.r?1760:2460);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(1450);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
  const label=t=>{const e=box.querySelector(".glabel");if(e)e.textContent=t};
- async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=placeOf(i);o.save();const isNew=i>0&&i%8===0&&i<ITEMS.length;wake();
-  const [t]=item(i);draw(isNew?`Look! ${PLACES[pl].name}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${PLACES[pl].name}!`);await wait(300);if(!box.isConnected)return}
-  const b=tear(box,0,[/href="([^"]+)"/.exec(item(i)[3])[1]]);await wait(1760);
-  if(!box.isConnected)return;label(`Look! ${t}!`);await o.say(`Look! ${t}!`);await wait(350);b.remove();if(e){e.style.visibility="";e.classList.add("born")}busy=false;if(!box.isConnected)return;await wait(700);if(box.isConnected)draw();o.onChange&&o.onChange()}
+ async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=pOf(i);o.save();const V=lay(G),isNew=i>0&&(ON()||i<ITEMS.length)&&V.it.findIndex(x=>x[0]===pl)===i;wake();
+  const [t,,,pic,act]=thing(V,i),cry=ON()&&act?t[0].toUpperCase()+t.slice(1)+"!":`Look! ${t}!`;draw(isNew?`Look! ${name()}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${name()}!`);await wait(300);if(!box.isConnected)return}
+  const b=tear(box,0,[/href="([^"]+)"/.exec(pic)[1]]);await wait(1760);
+  if(!box.isConnected)return;label(cry);await o.say(cry);await wait(350);b.remove();if(e){e.style.visibility="";e.classList.add("born")}busy=false;if(!box.isConnected)return;await wait(700);if(box.isConnected)draw();o.onChange&&o.onChange()}
  // Tap = hear its name. Drag = move it. The place is kept.
  function drag(){const svg=box.querySelector(".gscene");let e0=null,k=null,moved=false,off;
   const at2=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]};
@@ -145,11 +148,11 @@ function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.s
    wrap.querySelectorAll(".gopts button").forEach(b=>b.onclick=async()=>{if(busy2)return;const ok=b.dataset.w===q.w;o.ding(ok);if(!ok){b.disabled=true;await wait(500);if(wrap.isConnected&&!busy2)o.say(q.say);return}
     busy2=true;b.classList.add("yes");wrap.querySelector(".gpeek").style.setProperty("--up",(i+1)/Q.length);await wait(450);await o.say(q.say);await wait(250);if(!wrap.isConnected)return;
     if(!G.done.includes(q.w))G.done.push(q.w);G.hard=G.hard.filter(x=>x!==q.w);if(++i<Q.length)return ask();
-    G.bush=o.today();o.save();const t=`${/^[aeiou]/.test(who)?"an":"a"} ${who}`;const vi=G.vis.indexOf(who);pl=Math.min(PLACES.length-1,vi/8|0);busy=true;draw(`Hello! It's ${t}!`);box.querySelector(`[data-k=v${vi}]`)?.classList.add("born");await o.say(`Hello! It's ${t}!`);busy=false;o.onChange&&o.onChange()});
+    G.bush=o.today();o.save();const t=`${/^[aeiou]/.test(who)?"an":"a"} ${who}`;const vi=G.vis.indexOf(who);pl=ON()?Themes.when(G,"v"+who,lay(G)):Math.min(PLACES.length-1,vi/8|0);busy=true;draw(`Hello! It's ${t}!`);box.querySelector(`[data-k=v${vi}]`)?.classList.add("born");await o.say(`Hello! It's ${t}!`);busy=false;o.onChange&&o.onChange()});
    if(q.mode!=="word")o.say(q.say)};
   ask()}
  draw()}
-return {pack,tear,wake,tada,ST,show,scene,blank,ITEMS,PLACES,placeOf}})();
+return {lay,where,thing,pack,tear,wake,tada,ST,show,scene,blank,ITEMS,PLACES,placeOf}})();
 {const PASS={"eagle":["heart","circle","triangle"],"chick":["triangle","moon","heart"],"nest":["moon","square","heart"],"opossum":["square","heart","triangle"],"tree hollow":["square","triangle","circle"],"honeybee":["triangle","square","diamond"],"hive":["square","diamond","heart"],"crab":["moon","circle","square"],"fox":["heart","diamond","moon"],"frog":["square","circle","diamond"],"pig":["diamond","moon","square"],"cat":["diamond","circle","moon"],"teacher":["circle","heart","moon"]},SHAPES={circle:'<circle cx="12" cy="12" r="10"/>',square:'<rect x="2.5" y="2.5" width="19" height="19" rx="1.5"/>',triangle:'<path d="M12 2.2 22.6 21.5H1.4z"/>',heart:'<path d="M12 21.6C5 16.4 1.6 12.6 1.6 8.3 1.6 5 4 2.8 6.9 2.8c2.1 0 4 1.1 5.1 3.1 1.1-2 3-3.1 5.1-3.1 2.900 0 5.300 2.200 5.300 5.500 0 4.300-3.400 8.100-10.400 13.300z"/>',diamond:'<path d="M12 .8 20.500 12 12 23.200 3.500 12z"/>',moon:'<path d="M15.500 1.800A10.300 10.300 0 1 0 22 16.600 8.600 8.600 0 0 1 15.500 1.800z"/>'},$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),DEMO=Q.has("demo"),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 let me=null;try{me=JSON.parse(sessionStorage.getItem("abc-book"))}catch(e){}if(DEMO)me={a:"step",c:""};
 const PALS=["ant", "bat", "bug", "cat", "chick", "cow", "crab", "cub", "dog", "duck", "eagle", "fish", "fox", "frog", "hedgehog", "hen", "honeybee", "monkey", "opossum", "orangutan", "owl", "penguin", "pig", "rabbit", "rat", "sheep", "slug", "squirrel", "turtle"],cap=s=>s[0].toUpperCase()+s.slice(1),an=a=>(/^[aeiou]/.test(a)?"an ":"a ")+a;
@@ -161,7 +164,7 @@ $("up").onclick=()=>DEMO||!me?location.href=DEMO?"/tester/":"/":history.length>1
 if(!G)location.replace("/");else{
 $("mb").onclick=()=>location.href="/machine/"+(DEMO?"?demo":"");
 if(me.c&&PASS[me.c])$("who").innerHTML=PASS[me.c].map(s=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SHAPES[s]}</svg>`).join("");else $("who").hidden=true;
-const L=G.log||{},SPX=Prize.list(G).filter(z=>z.s),pic=i=>/href="([^"]+)"/.exec(Garden.ITEMS[i][3])[1];
+Themes.set(me.a,DEMO?"teacher":me.c);const L=G.log||{},SPX=Prize.list(G).filter(z=>z.s);
 const date=d=>new Date(d+"T00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
 // "2027-01-08u8w1d2" -> what it was for, and when
 const read=k=>{const m=/^(\d{4}-\d\d-\d\d)(?:u(\d+)(?:w(\d+))?d(\d+))?/.exec(L[k]||"");return m?{day:date(m[1]),src:m[2]?`Unit ${m[2]}, ${m[3]?`Week ${m[3]}, `:""}Day ${m[4]}`:""}:{day:"",src:""}};
@@ -169,19 +172,21 @@ const TK=DEMO?{g:{n:3,of:4},u:{n:5,of:12},c:{n:13,of:20}}:{}; // the next specia
 const dots=t=>`<span class="tk" role="img" aria-label="${t.n} of ${t.of}">${t.of<5?Array.from({length:t.of},(_,i)=>`<i class="${i<t.n?"on":""}"></i>`).join(""):`<u style="--w:${100*t.n/t.of}%"></u>${t.n} / ${t.of}`}</span>`;
 const more=t=>t.got?"Come back next week!":t.late?"Try again next week!":`${t.of-t.n} more ${t.of-t.n===1?"day":"days"}!`;
 // one place in the book: {t name, u picture, m shine, got, why, day, how = how to get it}
-const SH=G.sh||[],daily=i=>{const got=i<G.seen,r=read("i"+i),s=got&&SH.includes("i"+i),u=s?pic(i).replace(".webp","-s.webp"):pic(i);return {t:Garden.ITEMS[i][0],u,...(s?{m:u}:{}),up:got&&!s?"i"+i:"",got,why:r.src?`You finished ${r.src}!`:"You finished a day!",day:r.day,how:"Finish a day. Get a sticker!"}};
+const SH=G.sh||[],daily=(z,i)=>{const got=i>=0&&i<G.seen,r=read("i"+i),s=got&&SH.includes("i"+i),pc=/href="([^"]+)"/.exec(z[3])[1],u=s?pc.replace(".webp","-s.webp"):pc;return {t:z[0],u,...(s?{m:u}:{}),up:got&&!s?"i"+i:"",got,why:r.src?`You finished ${r.src}!`:"You finished a day!",day:r.day,how:"Finish a day. Get a sticker!"}};
 const special=(t,how)=>Prize.ART[t].map((_,j)=>{const a=Prize.art(t,j),mine=SPX.filter(z=>z.type===t&&z.i%Prize.ART[t].length===j),z=mine[0];return {t:a.t,u:a.src,m:a.m,got:mine.length,why:z?t==="u"?`You finished Unit ${+z.k.slice(1)}!`:Prize.why(z):"",day:z?read(z.k).day:"",how,kind:t}}).map((x,j,A)=>{const nx=A.findIndex(y=>!y.got);return x.got?x:j===nx?{...x,next:1}:{...x,how:`First, get ${A[nx].t}!`}});
 const pal=a=>{const r=read("v"+a),got=G.vis.includes(a);return {t:an(a),u:`/stickers/a-${a.replace(/ /g,"-")}.webp`,got,why:r.src?`It was hiding in ${r.src}!`:"You found it!",day:r.day,how:"It is hiding. Finish a day!"}};
 const cut=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n)),PG=[{tab:"Garden",cover:1}];
-Garden.PLACES.forEach((p,k)=>PG.push({tab:"Garden",h:p.name,L:[...Array(8).keys()].map(i=>daily(k*8+i))}));
+// one page for each unit so far (Brian: the background and the stickers match the unit)
+if(Themes.on()){const V=Garden.lay(G);V.pl.forEach((p,k)=>PG.push({tab:"Garden",h:`${p.name}: Unit ${p.key.slice(1)}`,L:p.items.map((z,j)=>daily(z,V.it.findIndex(x=>x[0]===k&&x[1]===j)))}))}
+else Garden.PLACES.forEach((p,k)=>PG.push({tab:"Garden",h:p.name,L:[...Array(8).keys()].map(i=>daily(Garden.ITEMS[k*8+i],k*8+i))}));
 PG.push({tab:"Shiny",h:"Golden animals",L:special("g","Do every day this week!")},{tab:"Shiny",h:"Finished units",L:special("u","Finish a unit!")},{tab:"Shiny",h:"Our class",L:special("c",`${Prize.GOAL} days together. Get a sticker!`)});
 cut(PALS,8).forEach((a,i)=>PG.push({tab:"Animals",h:"Hiding animals",L:a.map(pal)}));
 const EV=Prize.EVENTS.map((e,j)=>({e,z:SPX.find(z=>z.type==="e"&&z.i===j)})).filter(x=>x.z).map(({e,z})=>({t:e.name,u:z.src,m:z.m,got:1,why:Prize.why(z),day:date(e.day),up:z.r?z.k:""}));
 cut(EV,8).forEach(a=>PG.push({tab:"Events",h:"Events",L:a})); // only events this kid came to: no empty places for the others
-const grid=n=>n>6?[3,[3,3,n-6]]:n>4?[3,[3,n-3]]:n>2?[2,[2,n-2]]:[n>1?2:1.4,[n]]; // [how wide, how many in each row]
+const grid=n=>n>9?[3,[3,3,3,n-9]]:n>6?[3,[3,3,n-6]]:n>4?[3,[3,n-3]]:n>2?[2,[2,n-2]]:[n>1?2:1.4,[n]]; // [how wide, how many in each row]
 const tr=x=>x.next&&TK[x.kind]&&!TK[x.kind].got?TK[x.kind]:null;
 function make(k){const g=PG[k],e=document.createElement("div");e.className="pg"+(g.cover?" cover":"");if(g.cover){e.innerHTML='<img src="/logo-vertical.png" alt="ABC Garden"><p>My sticker book</p>';return e}
- const n=g.L.length,has=g.L.filter(x=>x.got).length,[r,rows]=grid(n);let i=0;const cells=rows.map(c=>`<div class="rw">`+Array.from({length:c},(_,j)=>{const x=g.L[i++];return `<button class="cell${x.got?"":" no"}${tr(x)?" next":""}" data-c="${k}.${i-1}" aria-label="${x.got?x.t:"Not yet"}"><span class="st${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt="" draggable="false"></span>${tr(x)?dots(tr(x)):""}${x.got>1?`<span class="x">×${x.got}</span>`:""}</button>`}).join("")+"</div>").join("");
+ const n=g.L.length;if(n>9)e.classList.add("tall");const has=g.L.filter(x=>x.got).length,[r,rows]=grid(n);let i=0;const cells=rows.map(c=>`<div class="rw">`+Array.from({length:c},(_,j)=>{const x=g.L[i++];return `<button class="cell${x.got?"":" no"}${tr(x)?" next":""}" data-c="${k}.${i-1}" aria-label="${x.got?x.t:"Not yet"}"><span class="st${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt="" draggable="false"></span>${tr(x)?dots(tr(x)):""}${x.got>1?`<span class="x">×${x.got}</span>`:""}</button>`}).join("")+"</div>").join("");
  e.innerHTML=`<h2>${g.h}</h2><div class="gr" style="--n:${r}">${cells}</div><p class="c">${g.tab==="Events"?`${has} ${has===1?"sticker":"stickers"}`:`${has} / ${n}`}</p>`;return e}
 const say=t=>{if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=window._u=new SpeechSynthesisUtterance(t);u.lang="en-US";const v=abcVoice();if(v)u.voice=v;u.rate=abcVoice.rate;speechSynthesis.speak(u)};
 function card(x){const d=document.createElement("div");d.className="card";d.setAttribute("role","dialog");d.innerHTML=`<div class="big${x.got?"":" no"}"><span class="pic${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt=""></span><b>${x.got?cap(x.t):"Not yet!"}</b><p>${x.got?x.why:x.how}</p>${tr(x)?dots(tr(x)):""}${x.next&&TK[x.kind]?`<p>${more(TK[x.kind])}</p>`:""}${x.got&&x.day?`<small>${x.day}</small>`:""}<button class="go" type="button">OK</button>${x.up?`<button class="mk" type="button">Make it shiny</button>`:""}</div>`;if(x.up)d.querySelector(".mk").onclick=()=>location.href=DEMO?"/machine/?demo":"/machine/?k="+x.up;
