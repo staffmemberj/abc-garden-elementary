@@ -31,7 +31,7 @@ window.abcSync=(()=>{
   if(s<g){send(app,code,unit);return ev}
   // shiny stickers, the machine's bar, animals and places: also when both have the same number of days
   const sh=[...new Set([...(G.sh||[]),...(Array.isArray(r.sh)?r.sh:[]).filter(k=>/^(i\d{1,3}|e\d\d)$/.test(k))])],more=sh.length>(G.sh||[]).length,rs=new Set(r.sh||[]);
-  const x=r.up||{},c0=G.up&&G.up.c||0,up=int(x.n)&&x.n<6&&int(x.c)&&(x.c>c0||x.c===c0&&more)?{n:x.n,m:int(x.m)&&x.m<6?x.m:0,c:x.c,d:D.test(x.d)?x.d:"",k:/^(i\d{1,3}|e\d\d)$/.test(x.k)?x.k:""}:G.up;
+  const x=r.up||{},c0=G.up&&G.up.c||0,up=int(x.n)&&x.n<6&&int(x.c)&&(x.c>c0||x.c===c0&&more)?{n:x.n,c:x.c,d:D.test(x.d)?x.d:"",k:/^(i\d{1,3}|e\d\d)$/.test(x.k)?x.k:""}:G.up;
   const vis=[...new Set([...(G.vis||[]),...(Array.isArray(r.vis)?r.vis:[]).filter(x=>/^[a-z ]{1,20}$/.test(x))])],rp=into(Object.fromEntries(Object.entries(r.pos||{}).filter(([k,v])=>LK.test(k)&&XY(v))),vis),rt=Number.isInteger(r.pt)?r.pt:0,lt=G.pt||0,pos=rt>lt?{...G.pos,...rp}:{...rp,...G.pos},pt=Math.max(rt,lt);
   if(s===g){const sp={...G.sp};for(const k of sh)if(sp[k]&&sp[k].r){sp[k]={...sp[k],up:1};delete sp[k].r}
    const N={...G,sh,vis,pos,pt,sp,...(up?{up}:{})},new1=JSON.stringify([sh,vis,pos,up])!==JSON.stringify([G.sh||[],G.vis,G.pos,G.up]);if(new1)put(garden(app,code),N);
