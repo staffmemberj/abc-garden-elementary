@@ -1,4 +1,5 @@
 // A book with pages that turn (the same way as the class sticker book): swipe, arrows, page edge, or go(page) = one turn, however far.
+// pick: target => thing the finger can lift out of the book, grab: (event, thing) => {} (hold still, or pull down; sideways turns the page)
 // Flip(box, {count, page: k => element, tap: (target) => handled?, moved: page => {}})
 window.Flip=(b,o)=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms)),calm=matchMedia("(prefers-reduced-motion:reduce)").matches,frame=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(120)]),A=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -17,11 +18,11 @@ window.Flip=(b,o)=>{
   const L=[l.el.animate(K.map(a=>({transform:tf(a)})),x),...(two?[]:l.faces.map(s=>s.animate(K.map(a=>({opacity:fade(a)})),x))),...[...l.sh].map(s=>s.animate(K.map(a=>({opacity:dark(a)})),x))];await Promise.race([L[0].finished.catch(()=>{}),wait(x.duration+400)]);if(leaf!==l)return;view=to?l.hi:l.lo;lay()}
  async function to(v,ms=750){if(turning||leaf||v===view||v<0||v>last())return;if(calm){view=v;return lay()}turning=true;try{if(lift(v)){await frame();await fall(v>view?1:0,ms)}}finally{turning=false}}
  const turn=d=>to(view+d);
- let e0=null,x0=0,dir=0;const w=()=>q(".slot.r").offsetWidth;
- b.onpointerdown=e=>{if(turning||leaf||e0||e.target.closest(".nav"))return;e0=e;x0=e.clientX;dir=0};
- b.onpointermove=e=>{if(!e0||e.pointerId!==e0.pointerId)return;const d=e.clientX-x0;if(!dir){if(Math.abs(d)<12||Math.abs(d)<Math.abs(e.clientY-e0.clientY))return;dir=d<0?1:-1;x0=e.clientX;try{b.setPointerCapture(e.pointerId)}catch(_){}if(!lift(view+dir)){e0=null;return}}
+ let e0=null,x0=0,dir=0,it=null,tm=0;const grab=e=>{const t=it;clearTimeout(tm);it=null;e0=null;o.grab(e,t)};const w=()=>q(".slot.r").offsetWidth;
+ b.onpointerdown=e=>{if(turning||leaf||e0||e.target.closest(".nav"))return;e0=e;x0=e.clientX;dir=0;clearTimeout(tm);it=o.pick?o.pick(e.target):null;if(it)tm=setTimeout(()=>{if(e0===e&&it&&!dir)grab(e)},260)};
+ b.onpointermove=e=>{if(!e0||e.pointerId!==e0.pointerId)return;const d=e.clientX-x0;if(!dir){const dy=e.clientY-e0.clientY;if(it&&dy>10&&dy>Math.abs(d)*.45)return grab(e);if(Math.abs(d)>=12)it=null;if(Math.abs(d)<12||Math.abs(d)<Math.abs(e.clientY-e0.clientY))return;dir=d<0?1:-1;x0=e.clientX;try{b.setPointerCapture(e.pointerId)}catch(_){}if(!lift(view+dir)){e0=null;return}}
   const a=Math.max(0,Math.min(1,(x0-e.clientX)*dir/(w()*(two?1.7:.9))));if(leaf)bend(dir>0?a:1-a)};
- b.onpointerup=b.onpointercancel=async e=>{if(!e0||e.pointerId!==e0.pointerId)return;const s=e0;e0=null;if(dir){if(!leaf)return;const a=dir>0?leaf.a:1-leaf.a,fast=(x0-e.clientX)*dir/Math.max(1,e.timeStamp-s.timeStamp)>.35,on=e.type==="pointerup"&&(a>.3||fast);turning=true;try{await fall(on?dir>0?1:0:dir>0?0:1,750)}finally{turning=false}return}
+ b.onpointerup=b.onpointercancel=async e=>{if(!e0||e.pointerId!==e0.pointerId)return;const s=e0;e0=null;it=null;clearTimeout(tm);if(dir){if(!leaf)return;const a=dir>0?leaf.a:1-leaf.a,fast=(x0-e.clientX)*dir/Math.max(1,e.timeStamp-s.timeStamp)>.35,on=e.type==="pointerup"&&(a>.3||fast);turning=true;try{await fall(on?dir>0?1:0:dir>0?0:1,750)}finally{turning=false}return}
   if(e.type!=="pointerup"||o.tap&&o.tap(s.target))return;const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.1)turn(-1);else if(x>.9||!view)turn(1)};
  q(".nav.l").onclick=()=>turn(-1);q(".nav.r").onclick=()=>turn(1);
  const shape=()=>{if(turning)return;const p=cur(),t=innerWidth>innerHeight&&innerWidth>=560;two=t;view=viewOf(p);b.classList.toggle("two",two);lay()};addEventListener("resize",shape);shape();
