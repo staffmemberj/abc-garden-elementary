@@ -6,11 +6,11 @@ window.Prize=(()=>{
  const ART={g:["fox","owl","rabbit","turtle","penguin","hedgehog","squirrel"].map(a=>[`a golden ${a}`,"g-"+a,66,68]),
   u:[["a treehouse","treehouse",104,120],["a castle","castle",108,113],["a carousel","carousel",104,118],["a slide","slide",96,87],["a train","train",124,71]],c:[["a fountain","fountain",106,120]]};
  const API=window.ABC_API||"https://abc-reminders-test.staffmemberj.workers.dev",ON=location.hostname==="elementary.abcgarden.jp"||!!window.ABC_API;
- const art=(t,i)=>{const [n,f,w,h]=ART[t][i%ART[t].length];return {type:t,i,t:n,src:`/stickers/${f}.webp`,w,h}};
+ const art=(t,i)=>{const [n,f,w,h]=ART[t][i%ART[t].length];return {type:t,i,t:n,src:`/stickers/${f}.webp`,m:`/stickers/${f}${t==="g"?"":"-b"}.webp`,w,h}};
  const list=G=>{const n={g:0,u:0,c:0};return Object.keys(G.sp||{}).sort().filter(k=>ART[k[0]]).map(k=>({k,...G.sp[k],...art(k[0],n[k[0]]++)}))};
- // one special sticker in a garden picture; the golden animals are foil: a band of light runs over them now and then
- let ids=0;const img=z=>{const a=`x="${-z.w/2-6}" y="${-z.h-6}" width="${z.w+12}" height="${z.h+12}"`,i=`<image href="${z.src}" ${a} preserveAspectRatio="xMidYMax meet"/>`;if(z.type!=="g")return i;const m="foil"+ ++ids;
-  return `${i}<mask id="${m}">${i}</mask><linearGradient id="${m}g" x2="1" y2=".35"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient><g mask="url(#${m})" class="gfoil"><rect ${a} fill="url(#${m}g)"/></g>`};
+ // one special sticker in a garden picture; all are foil, and light runs over it now and then: the golden animals all over, the unit and class things on the border only (Brian, Dec 28: "All shiny pack stickers should have a foil element somewhere")
+ let ids=0;const img=z=>{const a=`x="${-z.w/2-6}" y="${-z.h-6}" width="${z.w+12}" height="${z.h+12}"`,i=`<image href="${z.src}" ${a} preserveAspectRatio="xMidYMax meet"/>`;const m="foil"+ ++ids;
+  return `${i}<mask id="${m}"><image href="${z.m}" ${a} preserveAspectRatio="xMidYMax meet"/></mask><linearGradient id="${m}g" x2="1" y2=".35"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient><g mask="url(#${m})" class="gfoil"><rect ${a} fill="url(#${m}g)"/></g>`};
  // the emptiest spot of that place, so nothing is covered
  function spot(G,p,z){const its=Garden.ITEMS.slice(p*8,p*8+8).filter(x=>x[2]>190).map((x,j)=>{const q=G.pos["i"+(p*8+j)]||[x[1],x[2]];return [q[0],q[1]-24]}).concat(list(G).filter(x=>x.p===p&&G.pos[x.k]).map(x=>[G.pos[x.k][0],G.pos[x.k][1]-x.h/2]));
   its.push([216,290]); // the bush

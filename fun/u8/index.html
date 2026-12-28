@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>html{background:url(/loading.svg) center/132px 132px no-repeat,linear-gradient(#dcecf7,#f4f9fc 75%) fixed}body{visibility:hidden;animation:pre 0s 6s forwards}@keyframes pre{to{visibility:visible}}</style><script src="/prizes.js"></script><script src="/sync.js"></script><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden"><meta name="theme-color" content="#ffbe00">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#dcecf7"><script id="vh">(()=>{const d=document.documentElement,A=/Android/.test(navigator.userAgent),f=()=>{const L=[innerHeight,d.clientHeight],v=window.visualViewport;if(v&&v.scale<1.01&&v.height>innerHeight*.7)L.push(v.height);if(A){L.push(outerHeight);if(innerWidth<innerHeight&&matchMedia("(display-mode:standalone)").matches)L.push(screen.height-50)}const h=Math.min(...L.filter(x=>x>200));if(isFinite(h))d.style.setProperty("--vh",h/100+"px")};f();addEventListener("resize",f);addEventListener("pageshow",f);addEventListener("load",f);if(window.visualViewport)visualViewport.addEventListener("resize",f)})()</script><style>html{background:url(/loading.svg) center/132px 132px no-repeat,linear-gradient(#dcecf7,#f4f9fc 75%) fixed}body{visibility:hidden;animation:pre 0s 6s forwards}@keyframes pre{to{visibility:visible}}</style><script src="/prizes.js"></script><script src="/sync.js"></script><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden">
 <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ABC Garden · Listen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8,7 +8,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:500 16px/1.4 "M PLUS Rounded 1c",system-ui,"Hiragino Sans",sans-serif;color:var(--ink);background:#f5f5f5;letter-spacing:.02em;
- height:100dvh;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+ height:calc(var(--vh,1svh)*100);width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
 header,footer,#track,.wrap,.top,.days,.bar{min-width:0;max-width:100%}
 header{background:#fff;padding:8px 12px 6px;box-shadow:0 1px 0 #e6e6e6}
 .wrap{width:100%;max-width:560px;margin:0 auto}
@@ -123,7 +123,7 @@ footer{background:#fff;box-shadow:0 -1px 0 #e6e6e6;padding:8px 12px calc(8px + e
 .three{display:flex;justify-content:center;gap:12px;margin:8px 0 14px}.three i{width:50px;height:50px;border:2.5px dashed #b9b4a8;border-radius:14px;padding:8px;background:#fff}.three .on{border:2.5px solid var(--ink)}.shp{width:100%;height:100%;fill:var(--blue);display:block}
 .six{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,290px);margin:0 auto 8px}.six button{background:#fff;border:2.5px solid var(--line);border-bottom-width:5px;border-radius:18px;height:clamp(54px,9.5vh,78px);display:grid;place-items:center;padding:0;cursor:pointer}.six .shp{width:auto;height:min(40px,6vh)}
 #wk[hidden]+#who{margin-left:auto}#who{width:auto;border-radius:999px;padding:1px 8px;height:28px}#who:not([hidden]){display:flex;align-items:center;gap:4px}#who .shp{width:15px;height:15px}#who[hidden],#wk[hidden]{display:none}
-.card .gbox{max-width:min(400px,calc((100dvh - 330px)*1.03));min-width:220px}.gscene{touch-action:pan-x}.homepage .days,.homepage footer{display:none}
+.card .gbox{max-width:min(400px,calc((calc(var(--vh,1svh)*100) - 330px)*1.03));min-width:220px}.gscene{touch-action:pan-x}.homepage .days,.homepage footer{display:none}
 .gbox{position:relative;width:100%;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#8fce7a;flex:none;max-width:400px;margin-inline:auto;aspect-ratio:340/330}
 .gscene{display:block;width:100%;height:100%;fill:initial;stroke:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;vertical-align:0}
 .gscene [data-k]{cursor:grab;touch-action:none}.gscene .lift{opacity:.85}.in{transform-box:fill-box;transform-origin:50% 100%}
@@ -214,7 +214,7 @@ function tada(s,c=AX){if(!c)return;try{const t0=c.currentTime+.02,out=c.createDy
  if(s){[698,880,1047,1397].forEach(f=>bell(f,.86,.34,.15));[523,784,1047,1319,1568].forEach(f=>bell(f,1.2,1.2,.15));[2093,2349,2637,3136,3520,4186].forEach((f,i)=>bell(f,1.32+i*.09,.4,.045))}
  else{[523,784,1047,1319].forEach(f=>bell(f,.84,.86,.16));[2093,2637,3136].forEach((f,i)=>bell(f,.95+i*.09,.4,.05))}}catch(e){}}
 const PK=(s,p)=>`<img class="p${p[0]}" src="${ST(`pack${s?"-gold":""}-${p}`)}" alt="">`,pack=s=>`<span class="pk">${PK(s,"body")}${PK(s,"top")}</span>`;
-const tear=(box,s,L,foil)=>{wake();tada(s);const b=document.createElement("div");b.className="gopen";b.innerHTML=`${pack(s)}<div class="out n${L.length}">${L.map((u,i)=>`<span class="${foil?"foil":""}" style="--i:${i};--u:url('${u}')"><img src="${u}" alt=""></span>`).join("")}</div>`;box.append(b);return b};
+const tear=(box,s,L,foil)=>{wake();tada(s);const b=document.createElement("div");b.className="gopen";b.innerHTML=`${pack(s)}<div class="out n${L.length}">${L.map((u,i)=>`<span class="${foil?"foil":""}" style="--i:${i};--u:url('${foil||u}')"><img src="${u}" alt=""></span>`).join("")}</div>`;box.append(b);return b};
 const count=(G,pl)=>{const k=pl*8,n=Math.max(0,Math.min(8,G.seen-k));return `${PLACES[pl].name}: ${n} / 8`};
 const at=(G,k,d)=>G.pos[k]||d;
 function scene(G,o,pl,next){const L=[];
@@ -238,7 +238,7 @@ function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.s
   const g=box.querySelector(".ggift"),b=box.querySelector(".gbush");if(g)g.onclick=sp?openSp:open;if(b)b.onclick=()=>{if(!busy)hide()};drag()}
  // a special present: the big picture first, then it finds its place
  async function openSp(){if(busy)return;const z=Prize.next(G);if(!z)return;busy=true;G.sp[z.k].s=1;pl=z.p;o.save();wake();draw(Prize.why(z));box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k="${z.k}"]`);e&&(e.style.visibility="hidden");
-  const b=tear(box,1,[z.src],z.type==="g");await wait(2460);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(z.type==="g"?1450:700);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
+  const b=tear(box,1,[z.src],z.m);await wait(2460);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(1450);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
  const label=t=>{const e=box.querySelector(".glabel");if(e)e.textContent=t};
  async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=placeOf(i);o.save();const isNew=i>0&&i%8===0&&i<ITEMS.length;wake();
   const [t]=item(i);draw(isNew?`Look! ${PLACES[pl].name}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${PLACES[pl].name}!`);await wait(300);if(!box.isConnected)return}
