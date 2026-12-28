@@ -261,7 +261,7 @@ const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(PRE+k)) || d
 const save = (k,v) => { try{ localStorage.setItem(PRE+k, JSON.stringify(v)); }catch(e){} };
 // WHO = one word for each password (fox, crab ...): only a storage and record name, never shown. Login = 3 shapes, same as the Step page, once per device (Brian, Dec 27).
 // KIDS = the codes used on this device. One kid opens by itself; with two or more the page asks for the shapes.
-const CODES = Object.keys(PASS), KIDS = load('funKids', []).filter(c=>CODES.includes(c));
+const CODES = Object.keys(PASS), KIDS = load('funKids', load('abc-kids', []).filter(k=>k.app==='fun').map(k=>k.code)).filter(c=>CODES.includes(c));
 const HOME = q.has('home') && !ONLY;   // ?home = the garden page (fun.abcgarden.jp opens it)
 const now = load('funNow', {}), NOWOK = Date.now()-(now.t||0) < 6e5;      // who tapped in a moment ago (this survives the reload after the login)
 const WHO = NOWOK && KIDS.includes(now.c) ? now.c : KIDS.length===1 ? KIDS[0] : '';
@@ -270,7 +270,7 @@ let DONE = WHO ? load(kkey('done'), {}) : {}, G = {...Garden.blank(), ...(WHO ? 
 const saveG = () => save(kkey('garden'), G), dayKey = (w,n) => `u${DATA[w].unit}w${w}d${n}`;
 const GROWN = +(q.get('garden')||0); if(WHO && GROWN>G.n){ G.n = G.seen = GROWN; saveG(); }   // fun.abcgarden.jp/?garden=6 plants a lost garden again on a new phone
 // One finished Day = one new thing in the garden, whenever it is done.
-function markDone(w,n){ if(!WHO || DONE[dayKey(w,n)]) return; DONE[dayKey(w,n)] = todayJP(); save(kkey('done'), DONE); G.n++; saveG(); }
+function markDone(w,n){ if(!WHO || DONE[dayKey(w,n)]) return; DONE[dayKey(w,n)] = todayJP(); save(kkey('done'), DONE); G.n++; saveG(); window.abcSync && abcSync.done('fun', WHO); }
 // Dates (Brian, Dec 26: no more ticking of class days): from the week's start, one new Day opens each day, and it stays open.
 const openDates = w => DATA[w].days.map((_,i)=>new Date(Date.parse(DATA[w].start) + i*864e5).toISOString().slice(0,10));
 for(const w in DATA) openDates(w).forEach((o,i)=>DATA[w].days[i].opens = o);
@@ -283,6 +283,7 @@ const jpDate = o => { const p = dParts(o); return `${p.m}月${p.d}日（${'日�
 const allDays = Object.keys(DATA).flatMap(w=>DATA[w].days.map((d,i)=>({w, n:i+1, d})));
 const nextDay = () => allDays.find(x=>isOpen(x.d) && !DONE[dayKey(x.w,x.n)]);
 if(HOME && WHO==='teacher' && !nextDay()){ DONE = {}; save(kkey('done'), DONE); for(const k of ['abcListenAns3','funSpoken']){ const o = load(k, {}); for(const x in o) if(x.includes('teacher')) delete o[x]; save(k, o); } }   // the test code starts again after the last Day
+if(HOME && WHO==='teacher' && !(()=>{try{return sessionStorage.getItem("abc-kid")==="1"}catch(e){return false}})()) location.replace('/tester/');
 const ASK = (!!ONLY || HOME) && !WHO, LOCKED = !!ONLY && !ASK && !isOpen(W.days[ONLY-1]);
 if(LOCKED) document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && isOpen(W.days[ONLY-1])) location.reload(); });
 // The next Day after Day n that is still locked, this week or next. Empty when nothing later is locked or made yet.
@@ -473,6 +474,7 @@ function finishDay(){
   if(box) showGarden(box);
   if(say) say.textContent = ok ? '' : 'Tap ✓ or ✗ first.';
 }
+if(WHO && window.abcSync) abcSync.pull('fun', WHO).then(n=>{ if(n && (HOME || performance.now()<6000)) location.reload(); });
 paintResults(); paintLocks(); if(HOME && WHO){ document.body.classList.add('homepage'); requestAnimationFrame(()=>showGarden(document.querySelector('.gd'))); }
 // One try per child (set of days) on each question (Brian, Dec 23): on the QR pages a tapped card stays locked, also after reopening.
 // Listen still works. ?w=N alone (staff) unlocks on reload. The lock lives on the phone, so another phone gets its own try.
@@ -767,7 +769,7 @@ icons(document.body);new MutationObserver(M=>{for(const m of M)for(const n of m.
 // BACK arrow: one step up. Home and login screens go to the class page, a Fun day goes to the kid's garden.
 const top=document.querySelector('.top'),back=document.createElement('button');back.id='up';back.type='button';back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';top.prepend(back);
 if(APP==='step'){const M=document.querySelector('main'),see=()=>{back.hidden=!(/homemode|restmode/.test(M.className)||M.querySelector('.pwd'))};back.setAttribute('aria-label','Choose a class');back.onclick=()=>location.href='/';see();new MutationObserver(see).observe(M,{childList:true,attributes:true});return}
-{const day=ONLY&&WHO;back.setAttribute('aria-label',day?'My garden':'Choose a class');back.onclick=()=>location.href=day?location.pathname+'?home':'/';if(ASK)document.body.classList.add('ask')}
+{const day=ONLY&&WHO;back.setAttribute('aria-label',day?'My garden':'Choose a class');back.onclick=()=>location.href='/tester/';if(ASK)document.body.classList.add('ask')}
 const $=i=>document.getElementById(i),d=new URLSearchParams(location.search).get('d');
 $('back').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v16L5 12z"/></svg>';
 $('next').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l12-8z"/></svg>';

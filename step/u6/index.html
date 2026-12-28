@@ -309,7 +309,8 @@ let G=Garden.blank(); // the kid's garden (shared/garden.js). One garden for eve
 const plot=c=>`step-garden-${c.replace(" ","_")}`, saveG=()=>keep(plot(who),G);
 let usedG=0;const GROWN=+(/[?&]garden=(\d+)/.exec(location.search)||[0,0])[1]; // a lost garden: Brian opens step.abcgarden.jp/?garden=12 on the kid's new phone, then the shapes (12 = finished days in his sheet)
 const slot=(u,c)=>`step-${u}-${c.replace(" ","_")}`;
-function use(c,go){hello=kids.includes(c);if(!hello||wrong&&wrong!==c)picked(c,wrong!==c&&wrong);if(wrong)go=false; // go = a new kid starts right away
+const GO=CLASS&&(/[?&]go=(\w+)/.exec(location.search)||[])[1];let went=false;const likeKid=()=>{try{return sessionStorage.getItem("abc-kid")==="1"}catch(e){return false}};
+function use(c,go){if(c==="teacher"&&!CLASS&&!likeKid())return location.replace("/tester/");hello=kids.includes(c);if(!hello||wrong&&wrong!==c)picked(c,wrong!==c&&wrong);if(wrong)go=false; // go = a new kid starts right away
  if(wrong&&wrong!==c){kids=kids.filter(k=>k!==wrong);if(!hello)PAIR.replace("u","").split("-").forEach(n=>{const o=load(slot("u"+n,wrong));if(o){keep(slot("u"+n,c),o);localStorage.removeItem(PRE+slot("u"+n,wrong))}});const g=load(plot(wrong));if(g&&!load(plot(c))){keep(plot(c),g);localStorage.removeItem(PRE+plot(wrong))}hello=false} // a wrong password at first: the list moves to the right one
  wrong="";who=c;S={...NEW,...load(slot(UNIT_ID,c),{})};G={...Garden.blank(),...load(plot(c),{})};if(GROWN>G.n&&!usedG){usedG=1;G.n=G.seen=GROWN;saveG()}if(!kids.includes(c))kids.push(c);keep(KIDS,kids);
  const again=()=>{S={...NEW,...load(slot(UNIT_ID,c),{})};G={...Garden.blank(),...load(plot(c),{})}},pull=CLASS||TRY||!window.abcSync?Promise.resolve(false):abcSync.pull("step",c,UNIT_ID);
@@ -386,7 +387,7 @@ async function both(w){const p=sounds(w),me=run;await p;if(me===run)talk(w)} // 
 const CREDIT='<p class="credit">Pictures: made with Canva AI</p>', NOTALK=canTalk?"":'<p class="note"><b>This browser cannot say the words.</b> Open the page in Chrome or Safari.</p>';
 const begin=()=>gameDue()?start(game()):doneToday()||resting()||allDone()?home():start(LIST[S.n]);
 // One button. (A phone gives no sound until the first tap, so the words can't start by themselves on a page that was just opened.)
-function home(){hush();fresh();m.className="homemode";if(CLASS)return teacher();pill();const due=gameDue();
+function home(){hush();fresh();m.className="homemode";if(GO&&MODES[GO]){if(went)return location.href="/tester/";went=true;pill();m.innerHTML=`<div class="panel first" style="justify-content:center;gap:18px"><h1>${MODES[GO].t}</h1><p class="what">${NUM}</p><button class="main big" id="go">Start</button></div>`;return document.getElementById("go").onclick=()=>start(GO)}if(CLASS)return teacher();pill();const due=gameDue();
  if((doneToday()||resting()||allDone())&&!due)return rest();
  m.innerHTML=`<div class="panel first g"><h1 class="hi">${hello?"Welcome back":"Hello"}!</h1><div id="gd"></div><button class="main big" id="go">${due?"Play the game":`Start Day ${S.n+1}`}</button><button class="other" id="not">Another kid is playing<small class="jp" lang="ja">ほかの 子が あそぶ</small></button>${NOTALK}${CREDIT}</div>`;
  garden2(document.getElementById("gd"),false);document.getElementById("go").onclick=begin;document.getElementById("not").onclick=other}

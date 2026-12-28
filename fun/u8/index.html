@@ -283,6 +283,7 @@ const jpDate = o => { const p = dParts(o); return `${p.m}月${p.d}日（${'日�
 const allDays = Object.keys(DATA).flatMap(w=>DATA[w].days.map((d,i)=>({w, n:i+1, d})));
 const nextDay = () => allDays.find(x=>isOpen(x.d) && !DONE[dayKey(x.w,x.n)]);
 if(HOME && WHO==='teacher' && !nextDay()){ DONE = {}; save(kkey('done'), DONE); for(const k of ['abcListenAns3','funSpoken']){ const o = load(k, {}); for(const x in o) if(x.includes('teacher')) delete o[x]; save(k, o); } }   // the test code starts again after the last Day
+if(HOME && WHO==='teacher' && !(()=>{try{return sessionStorage.getItem("abc-kid")==="1"}catch(e){return false}})()) location.replace('/tester/');
 const ASK = (!!ONLY || HOME) && !WHO, LOCKED = !!ONLY && !ASK && !isOpen(W.days[ONLY-1]);
 if(LOCKED) document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && isOpen(W.days[ONLY-1])) location.reload(); });
 // The next Day after Day n that is still locked, this week or next. Empty when nothing later is locked or made yet.

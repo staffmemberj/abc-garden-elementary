@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tester · ABC Garden</title><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden"><meta name="theme-color" content="#ffbe00">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet"><style>:root{color-scheme:light;--blue:#2b5f9c;--ink:#1e272e;--line:#d5dee6}
+html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+#scene{position:fixed;left:0;bottom:0;width:100%;height:clamp(60px,15vh,150px);z-index:-1}
+body{margin:0;min-height:100svh;color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow-x:clip}
+header{display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 12px 0;width:100%;max-width:460px;margin:auto}header img{height:30px;width:auto;margin-right:auto}
+header button{border:0;background:none;color:var(--blue);font-family:inherit;font-weight:800;font-size:15px;line-height:1.2;min-height:44px;padding:0 8px;cursor:pointer}
+#up{flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#fff;display:grid;place-items:center}#up svg{width:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+main{width:calc(100% - 24px);max-width:420px;margin-inline:auto;background:#fff;border-radius:26px;box-shadow:0 4px 0 #cfdbe4,0 8px 18px rgba(43,95,156,.08);padding:clamp(12px,3svh,28px) 18px;display:grid;gap:clamp(8px,1.9svh,16px);text-align:center;margin-block:8px max(10px,env(safe-area-inset-bottom));align-self:center}
+h1,p,ol{margin:0;word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(20px,6vw,25px);line-height:1.35;font-weight:800}
+main button,main a.b{font-family:inherit;font-weight:800;font-size:17px;line-height:1.3;color:var(--ink);background:#eaf3fb;border:0;border-radius:18px;min-height:46px;padding:10px 14px;cursor:pointer;text-decoration:none;display:grid;place-content:center;justify-items:center}
+main .go.go{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1d4475;font-size:18px;min-height:52px}main .go:active{transform:translateY(3px);box-shadow:0 2px 0 #1d4475}main .go small{font-weight:500;font-size:15px}
+main button:disabled{opacity:.55}.t{background:none!important;color:var(--blue)!important;font-size:15px!important;min-height:44px!important;padding:4px!important}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+ol{list-style:none;padding:0;display:grid;gap:clamp(6px,1.5svh,12px);text-align:left;counter-reset:n}li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;counter-increment:n;font-weight:500}li::before{content:counter(n);width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center}li b{font-weight:800}
+.k{display:inline-grid;place-items:center;vertical-align:middle;min-width:32px;height:30px;padding:0 6px;border-radius:9px;background:#eceef1;font-weight:800}.k svg{width:20px;height:20px}
+.six,.tm{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.tm button.on{background:var(--blue);color:#fff}
+.six button svg,.got svg{width:34px;height:34px;fill:var(--blue)}.six button{height:clamp(50px,10svh,68px)}.got{display:flex;justify-content:center;gap:12px}.got span{width:48px;height:48px;border-radius:12px;background:#eef3f7;display:grid;place-items:center}
+.warn{background:#eaf3fb;border-radius:14px;padding:9px 12px;font-size:15px}.s{font-size:14px;line-height:1.5}
+input[type=time]{font-family:inherit;font-weight:800;font-size:22px;line-height:1;color:inherit;border:2px solid var(--line);border-radius:14px;padding:9px;width:100%;text-align:center;background:#fff}
+@media(max-height:600px){main:has(ol){gap:6px;padding-block:10px}main ol{gap:4px}main li::before{width:26px;height:26px;font-size:14px}li{grid-template-columns:26px 1fr;line-height:1.35}.k{height:25px}main:has(ol) .warn{padding:6px 10px;font-size:14px;line-height:1.35}body{font-size:15px;line-height:1.45}h1{font-size:19px}main button,main a.b{font-size:16px;min-height:44px;padding:7px 10px}main .go{min-height:46px;font-size:16px}.got span{width:38px;height:38px}.got svg{width:26px;height:26px}}
+
+main{align-self:start;text-align:left;gap:14px;max-width:560px}header{max-width:584px}h1{font-size:22px}h2{margin:4px 0 0;font-size:17px;font-weight:800}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.tabs button{padding:6px 2px;font-size:16px}.tabs .on{background:var(--blue);color:#fff}
+.d{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.w{display:grid;grid-template-columns:1fr 1fr;gap:8px}.l{display:grid;gap:8px}.w button,.d button{padding:6px 4px;font-size:16px}.l>button{justify-items:start;text-align:left;place-content:center start}.l small{font-weight:500;font-size:14px}
+</style></head><body>
+<header><button id="up" type="button" aria-label="Choose a class" onclick="location.href='/'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img src="/logo-vertical.png" alt="ABC Garden"></header>
+<main><h1>Tester</h1><div class="tabs" id="tabs"></div><div id="b" class="l"></div><p class="s" id="n"></p></main><svg id="scene" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/></svg>
+<script>{
+const M={"step": [{"u": "u5", "days": 8}, {"u": "u6", "days": 12}], "games": ["mix", "grow", "match", "pop", "chain", "ttt"], "fun": [{"u": "u8", "weeks": {"1": 4, "2": 4}}]},G={mix:"Unit words",grow:"Grow the garden",match:"Find the pairs",pop:"Pop the word",chain:"Find the change",ttt:"Tic-tac-toe"},$=i=>document.getElementById(i),T="teacher";
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},kid=v=>{try{v?sessionStorage.setItem("abc-kid","1"):sessionStorage.removeItem("abc-kid")}catch(e){}};
+kid(false);
+// The Fun pages need to know who is playing. A Fun day opened from here starts fresh each time.
+const fun=()=>{const k=get("funKids",[]);if(!k.includes(T))put("funKids",[...k,T]);put("funNow",{c:T,t:Date.now()})};
+const wipe=()=>{put(`fun-done-${T}`,{});for(const k of["abcListenAns3","funSpoken"]){const o=get(k,{});for(const x in o)if(x.startsWith(T+"|"))delete o[x];put(k,o)}};
+const step=()=>{for(const p of["step-kids-u5-6"]){const k=get(p,[]);if(!k.includes(T))put(p,[...k,T])}};
+const garden=n=>{for(const a of["step","fun"])put(`${a}-garden-${T}`,{n,seen:Math.max(0,n-1),pos:{},vis:[],bush:"",done:[],hard:[]})};
+const acts={
+ step:a=>location.href=`/step/${a[0]}/?class&go=${a[1]}`,fun:a=>{fun();wipe();location.href=`/fun/${a[0]}/?w=${a[1]}&d=${a[2]}`},url:a=>location.href=a[0],
+ kid:a=>{a[0]==="fun"?fun():step();kid(true);location.href=a[0]==="fun"?`/fun/${M.fun.at(-1).u}/?home`:"/step/"},
+ garden:a=>{garden(+a[0]);step();for(const s of M.step)put(`step-${s.u}-${T}`,{n:0,last:"",pick:"",pickDay:""});kid(true);location.href="/step/"},
+ reset:()=>{wipe();garden(0);for(const s of M.step)put(`step-${s.u}-${T}`,{n:0,last:"",pick:"",pickDay:""});$("n").textContent="Done. Your code starts at Day 1 with an empty garden."}};
+const b=(t,act,small)=>`<button data-a="${act}"><span>${t}</span>${small?`<small>${small}</small>`:""}</button>`,U=u=>"Unit "+u.slice(1),R=n=>[...Array(n)].map((_,i)=>i+1);
+const V={
+ Step:()=>M.step.map(s=>`<h2>${U(s.u)}: days</h2><div class="d">${R(s.days).map(d=>b("Day "+d,`step ${s.u} d${d}`)).join("")}</div><h2>${U(s.u)}: games</h2><div class="w">${M.games.map(g=>b(G[g]||g,`step ${s.u} ${g}`)).join("")}</div>`).join(""),
+ Fun:()=>M.fun.map(f=>Object.entries(f.weeks).map(([w,n])=>`<h2>${U(f.u)}, Week ${w}</h2><div class="d">${R(n).map(d=>b("Day "+d,`fun ${f.u} ${w} ${d}`)).join("")}</div>`).join("")).join(""),
+ New:()=>`<h2>Kids don't have these yet</h2>${b("Step: hidden animal","url /try/step/","Unit 5 Day 1")}${b("Fun: hidden animal + Pop the bubble","url /try/fun/?w=1&d=1","Unit 8 Day 1")}${b("Step: My voice match","url /try/voice/","Unit 6 speaking game")}${b("Step: Picture tic-tac-toe","url /try/unit6/","Unit 6 What's this? Who's this?")}`,
+ More:()=>`<h2>Play like a kid, day by day</h2><div class="w">${b("Step","kid step")}${b("Fun","kid fun")}</div><h2>A garden with this many things</h2><div class="d">${[1,8,24,48].map(n=>b(n,"garden "+n)).join("")}</div><h2>For parents</h2>${b("Setup page","url /start/","Icon, shapes, time, test reminder")}${b("The page a reminder opens","url /today/")}<div class="w">${b("Step guide","url /step/guide/")}${b("Fun guide","url /fun/guide/")}</div><h2>Start over</h2>${b("Clear my test code","reset")}`};
+step();fun(); // this phone remembers the test code, so the icon app opens the menu without the shapes
+let at="Step";try{at=V[sessionStorage.getItem("abc-tab")]?sessionStorage.getItem("abc-tab"):at}catch(e){}
+function show(){$("tabs").innerHTML=Object.keys(V).map(k=>`<button class="${k===at?"on":""}" data-t="${k}">${k}</button>`).join("");$("b").innerHTML=V[at]();$("n").textContent="";
+ $("tabs").querySelectorAll("button").forEach(e=>e.onclick=()=>{at=e.dataset.t;try{sessionStorage.setItem("abc-tab",at)}catch(x){}show()});
+ $("b").querySelectorAll("button").forEach(e=>e.onclick=()=>{const [f,...a]=e.dataset.a.split(" ");acts[f](a)})}
+show();addEventListener("pageshow",e=>{if(e.persisted)kid(false)});
+}</script></body></html>
