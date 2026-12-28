@@ -766,9 +766,11 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):kids.length=
 .foil::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,220,250,.75) 45%,#fff 50%,rgba(200,240,255,.75) 55%,transparent 62%) 130% 0/250% 100% no-repeat;-webkit-mask:var(--u) center/contain no-repeat;mask:var(--u) center/contain no-repeat;animation:shine 1.6s .9s ease-in-out infinite}
 .glabel{z-index:3}
 .gfoil{pointer-events:none}.gfoil rect{animation:gshine 4.5s ease-in-out infinite}
+/* one bright sweep the moment a foil sticker lands (Brian, Dec 28) */
+.born .gfoil rect{animation:gland .95s .38s ease-in-out both}
 .born .in{animation:stick .5s cubic-bezier(.4,0,.5,1) both;transform-origin:50% 60%}
 @keyframes stick{0%{transform:scale(1.9) rotate(-10deg);opacity:.2}60%{transform:scale(.93);opacity:1}80%{transform:scale(1.05)}100%{transform:none}}
-@keyframes gfade{from{opacity:0}}@keyframes pshake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}@keyframes ptear{to{transform:translate(45%,-14%) rotate(38deg);opacity:0}}@keyframes pdrop{to{transform:translateY(130%) scale(.8);opacity:0}}
+@keyframes gland{from{transform:translateX(-130px)}to{transform:translateX(130px)}}@keyframes gfade{from{opacity:0}}@keyframes pshake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}@keyframes ptear{to{transform:translate(45%,-14%) rotate(38deg);opacity:0}}@keyframes pdrop{to{transform:translateY(130%) scale(.8);opacity:0}}
 @keyframes sout{from{transform:translateY(12%) scale(.15);opacity:0}}@keyframes shine{to{background-position:-60% 0}}@keyframes gshine{0%,55%{transform:translateX(-130px)}100%{transform:translateX(130px)}}
 @media(prefers-reduced-motion:reduce){.gopen *,.born .in,.gfoil rect,.foil::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style><!-- NEW LOOK --><style>body{visibility:visible;animation:none}/* NEW LOOK v0.1 (sample): one soft garden behind both apps. Shared by Fun and Step. */

@@ -229,7 +229,7 @@ function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.s
   const g=box.querySelector(".ggift"),b=box.querySelector(".gbush");if(g)g.onclick=sp?openSp:open;if(b)b.onclick=()=>{if(!busy)hide()};drag()}
  // a special present: the big picture first, then it finds its place
  async function openSp(){if(busy)return;const z=Prize.next(G);if(!z)return;busy=true;G.sp[z.k].s=1;pl=z.p;o.save();o.ding(true);draw(Prize.why(z));box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k="${z.k}"]`);e&&(e.style.visibility="hidden");
-  const b=tear(box,1,[z.src],z.type==="g");await wait(900);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(700);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
+  const b=tear(box,1,[z.src],z.type==="g");await wait(900);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(z.type==="g"?1450:700);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
  const label=t=>{const e=box.querySelector(".glabel");if(e)e.textContent=t};
  async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=placeOf(i);o.save();const isNew=i>0&&i%8===0&&i<ITEMS.length;o.ding(true);
   const [t]=item(i);draw(isNew?`Look! ${PLACES[pl].name}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${PLACES[pl].name}!`);await wait(300);if(!box.isConnected)return}
@@ -729,9 +729,11 @@ if(ASK) lock(); else if(!LOCKED && !HOME && !seen && !startAt) showHow();
 .foil::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,220,250,.75) 45%,#fff 50%,rgba(200,240,255,.75) 55%,transparent 62%) 130% 0/250% 100% no-repeat;-webkit-mask:var(--u) center/contain no-repeat;mask:var(--u) center/contain no-repeat;animation:shine 1.6s .9s ease-in-out infinite}
 .glabel{z-index:3}
 .gfoil{pointer-events:none}.gfoil rect{animation:gshine 4.5s ease-in-out infinite}
+/* one bright sweep the moment a foil sticker lands (Brian, Dec 28) */
+.born .gfoil rect{animation:gland .95s .38s ease-in-out both}
 .born .in{animation:stick .5s cubic-bezier(.4,0,.5,1) both;transform-origin:50% 60%}
 @keyframes stick{0%{transform:scale(1.9) rotate(-10deg);opacity:.2}60%{transform:scale(.93);opacity:1}80%{transform:scale(1.05)}100%{transform:none}}
-@keyframes gfade{from{opacity:0}}@keyframes pshake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}@keyframes ptear{to{transform:translate(45%,-14%) rotate(38deg);opacity:0}}@keyframes pdrop{to{transform:translateY(130%) scale(.8);opacity:0}}
+@keyframes gland{from{transform:translateX(-130px)}to{transform:translateX(130px)}}@keyframes gfade{from{opacity:0}}@keyframes pshake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}@keyframes ptear{to{transform:translate(45%,-14%) rotate(38deg);opacity:0}}@keyframes pdrop{to{transform:translateY(130%) scale(.8);opacity:0}}
 @keyframes sout{from{transform:translateY(12%) scale(.15);opacity:0}}@keyframes shine{to{background-position:-60% 0}}@keyframes gshine{0%,55%{transform:translateX(-130px)}100%{transform:translateX(130px)}}
 @media(prefers-reduced-motion:reduce){.gopen *,.born .in,.gfoil rect,.foil::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style><!-- NEW LOOK --><style>body{visibility:visible;animation:none}/* NEW LOOK v0.1 (sample): one soft garden behind both apps. Shared by Fun and Step. */
