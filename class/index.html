@@ -106,8 +106,17 @@ const blank=()=>({n:0,seen:0,pos:{},vis:[],bush:"",done:[],hard:[]});
 // Past the last drawing, every new day brings another pot of flowers until more drawings are added.
 const item=i=>ITEMS[i]||["flowers",24+(i-ITEMS.length)%8*42,322,ITEMS[1][3]];
 const things=(G,pl)=>[...Array(G.seen).keys()].filter(i=>placeOf(i)===pl);
+// The sound of a pack (Brian, Dec 28: "more of a celebration style chime not just the correct answer noise"): it tears, notes run up, a big chord and sparkles. A special pack gets a longer one with ta-da.
+// wake() goes in the tap itself, because an iPhone only allows sound that starts from a tap. Lengths: normal 1.7 s, special 2.4 s; the voice waits for them.
+let AX;const wake=()=>{try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();if(AX.state!=="running")AX.resume()}catch(e){}};
+function tada(s,c=AX){if(!c)return;try{const t0=c.currentTime+.02,out=c.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=6;out.connect(c.destination);
+ const bell=(f,t,len,v)=>[[1,1],[2,.32],[3,.1]].forEach(([k,q])=>{const o=c.createOscillator(),g=c.createGain(),a=t0+t;o.frequency.value=f*k;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v*q,a+.012);g.gain.exponentialRampToValueAtTime(.0001,a+len/(k*.5+.5));o.connect(g).connect(out);o.start(a);o.stop(a+len+.02)});
+ const n=c.sampleRate*.32|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)*(i%900<520?1:.35);const z=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();z.buffer=b;q.type="bandpass";q.frequency.setValueAtTime(2200,t0+.13);q.frequency.linearRampToValueAtTime(5200,t0+.45);g.gain.value=.3;z.connect(q).connect(g).connect(out);z.start(t0+.13);
+ [523,659,784,1047].forEach((f,i)=>bell(f,.48+i*.085,.4,.2));
+ if(s){[698,880,1047,1397].forEach(f=>bell(f,.86,.34,.15));[523,784,1047,1319,1568].forEach(f=>bell(f,1.2,1.2,.15));[2093,2349,2637,3136,3520,4186].forEach((f,i)=>bell(f,1.32+i*.09,.4,.045))}
+ else{[523,784,1047,1319].forEach(f=>bell(f,.84,.86,.16));[2093,2637,3136].forEach((f,i)=>bell(f,.95+i*.09,.4,.05))}}catch(e){}}
 const PK=(s,p)=>`<img class="p${p[0]}" src="${ST(`pack${s?"-gold":""}-${p}`)}" alt="">`,pack=s=>`<span class="pk">${PK(s,"body")}${PK(s,"top")}</span>`;
-const tear=(box,s,L,foil)=>{const b=document.createElement("div");b.className="gopen";b.innerHTML=`${pack(s)}<div class="out n${L.length}">${L.map((u,i)=>`<span class="${foil?"foil":""}" style="--i:${i};--u:url('${u}')"><img src="${u}" alt=""></span>`).join("")}</div>`;box.append(b);return b};
+const tear=(box,s,L,foil)=>{wake();tada(s);const b=document.createElement("div");b.className="gopen";b.innerHTML=`${pack(s)}<div class="out n${L.length}">${L.map((u,i)=>`<span class="${foil?"foil":""}" style="--i:${i};--u:url('${u}')"><img src="${u}" alt=""></span>`).join("")}</div>`;box.append(b);return b};
 const count=(G,pl)=>{const k=pl*8,n=Math.max(0,Math.min(8,G.seen-k));return `${PLACES[pl].name}: ${n} / 8`};
 const at=(G,k,d)=>G.pos[k]||d;
 function scene(G,o,pl,next){const L=[];
@@ -130,12 +139,12 @@ function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.s
   box.querySelectorAll(".gnav").forEach(b=>b.onclick=()=>{if(busy)return;pl+=b.classList.contains("r")?1:-1;draw()});
   const g=box.querySelector(".ggift"),b=box.querySelector(".gbush");if(g)g.onclick=sp?openSp:open;if(b)b.onclick=()=>{if(!busy)hide()};drag()}
  // a special present: the big picture first, then it finds its place
- async function openSp(){if(busy)return;const z=Prize.next(G);if(!z)return;busy=true;G.sp[z.k].s=1;pl=z.p;o.save();o.ding(true);draw(Prize.why(z));box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k="${z.k}"]`);e&&(e.style.visibility="hidden");
-  const b=tear(box,1,[z.src],z.type==="g");await wait(900);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(z.type==="g"?1450:700);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
+ async function openSp(){if(busy)return;const z=Prize.next(G);if(!z)return;busy=true;G.sp[z.k].s=1;pl=z.p;o.save();wake();draw(Prize.why(z));box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k="${z.k}"]`);e&&(e.style.visibility="hidden");
+  const b=tear(box,1,[z.src],z.type==="g");await wait(2460);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(z.type==="g"?1450:700);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
  const label=t=>{const e=box.querySelector(".glabel");if(e)e.textContent=t};
- async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=placeOf(i);o.save();const isNew=i>0&&i%8===0&&i<ITEMS.length;o.ding(true);
+ async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=placeOf(i);o.save();const isNew=i>0&&i%8===0&&i<ITEMS.length;wake();
   const [t]=item(i);draw(isNew?`Look! ${PLACES[pl].name}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${PLACES[pl].name}!`);await wait(300);if(!box.isConnected)return}
-  const b=tear(box,0,[/href="([^"]+)"/.exec(item(i)[3])[1]]);await wait(900);
+  const b=tear(box,0,[/href="([^"]+)"/.exec(item(i)[3])[1]]);await wait(1760);
   if(!box.isConnected)return;label(`Look! ${t}!`);await o.say(`Look! ${t}!`);await wait(350);b.remove();if(e){e.style.visibility="";e.classList.add("born")}busy=false;if(!box.isConnected)return;await wait(700);if(box.isConnected)draw();o.onChange&&o.onChange()}
  // Tap = hear its name. Drag = move it. The place is kept.
  function drag(){const svg=box.querySelector(".gscene");let e0=null,k=null,moved=false,off;
@@ -157,7 +166,7 @@ function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.s
    if(q.mode!=="word")o.say(q.say)};
   ask()}
  draw()}
-return {pack,tear,ST,show,scene,blank,ITEMS,PLACES,placeOf}})();
+return {pack,tear,wake,tada,ST,show,scene,blank,ITEMS,PLACES,placeOf}})();
 {const A={},m=document.getElementById("m"),$=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),Q=new URLSearchParams(location.search),DEMO=Q.has("demo"),GOAL=Prize.GOAL;
 // The icon and the tester button open the garden of the class that is on now (Fun 4:20-5:10, Step 5:20-6:10). At other times, or with ?pick, choose first.
 const ICON=matchMedia("(display-mode: standalone)").matches||!!navigator.standalone,PICK="/class/?pick"+(Q.has("t")?"&t":"");
@@ -215,11 +224,11 @@ function shape(){const b=B();if(!b)return;const t=innerWidth>innerHeight&&innerW
 function info(msg){const n=D.n-cur,in_=cur-GOAL*round(cur);$("h").textContent=msg||(!went?"No internet right now.":n>0?"New stickers from home!":cur?"Our sticker book":"Finish a day at home. Get a sticker!");m.querySelector(".bar i").style.width=in_/GOAL*100+"%";m.querySelector(".bar b").textContent=`Our class: ${in_} / ${GOAL} days`;m.querySelector(".bar").setAttribute("aria-label",`${in_} of ${GOAL} days`);
  const g=$("g");g.hidden=!n&&!cur;g.disabled=busy||n<=0;g.textContent=n>0?`Open the packs (${n})`:"All open!"}
 // At most 5 taps, however many days the class did. A tap never jumps over the goal or the end of the book.
-async function open(){if(busy||turning||leaf||D.n<=cur)return;busy=true;const from=cur,to=Math.min(D.n,cur+step,(round(cur+1)+1)*GOAL,(bookNo(cur+1)+1)*FULL),me=++run,off=()=>me!==run,N=[];for(let i=from+1;i<=to;i++)N.push(i);cur=to;keep(cur);info("New stickers from home!");
- if(bookNo(from+1)!==bookNo(from)&&from)shown=from; await goTo(viewOf(pageOf(N[0])));if(off())return;ding();
- const pics=N.map(i=>/href="([^"]+)"/.exec(Garden.ITEMS[idx(i)][3])[1]),b=Garden.tear(B(),0,pics);await wait(1100);if(off())return;const t=N.length===1?`Look! ${Garden.ITEMS[idx(N[0])][0]}!`:`Look! ${N.length} new stickers!`;$("h").textContent=t;await say(t);await wait(500);if(off())return;b.remove();
+async function open(){if(busy||turning||leaf||D.n<=cur)return;Garden.wake();busy=true;const from=cur,to=Math.min(D.n,cur+step,(round(cur+1)+1)*GOAL,(bookNo(cur+1)+1)*FULL),me=++run,off=()=>me!==run,N=[];for(let i=from+1;i<=to;i++)N.push(i);cur=to;keep(cur);info("New stickers from home!");
+ if(bookNo(from+1)!==bookNo(from)&&from)shown=from; await goTo(viewOf(pageOf(N[0])));if(off())return;
+ const pics=N.map(i=>/href="([^"]+)"/.exec(Garden.ITEMS[idx(i)][3])[1]),b=Garden.tear(B(),0,pics);await wait(1760);if(off())return;const t=N.length===1?`Look! ${Garden.ITEMS[idx(N[0])][0]}!`:`Look! ${N.length} new stickers!`;$("h").textContent=t;await say(t);await wait(500);if(off())return;b.remove();
  for(const i of N){await goTo(viewOf(pageOf(i)));if(off())return;shown=i;lay();B().querySelector(`[data-k=i${idx(i)}]`)?.classList.add("born");await wait(260)}
- if(cur%GOAL===0){const z=Prize.art("c",cur/GOAL-1);await wait(500);await goTo(viewOf(8));if(off())return;ding(1);const o=Garden.tear(B(),1,[z.src]);await wait(1000);if(off())return;const t=`We did it! Everyone gets ${z.t}!`;$("h").textContent=t;await say(t);await wait(700);if(off())return;o.remove();B().querySelector(`[data-k=c${z.i%Prize.ART.c.length}]`)?.classList.add("born")}
+ if(cur%GOAL===0){const z=Prize.art("c",cur/GOAL-1);await wait(500);await goTo(viewOf(8));if(off())return;const o=Garden.tear(B(),1,[z.src]);await wait(2460);if(off())return;const t=`We did it! Everyone gets ${z.t}!`;$("h").textContent=t;await say(t);await wait(700);if(off())return;o.remove();B().querySelector(`[data-k=c${z.i%Prize.ART.c.length}]`)?.classList.add("born")}
  await wait(400);busy=false;info($("h").textContent)}
 let first=true;
 async function get(){if(busy)return;try{D=DEMO?{n:20,g:[3,1],u:[2]}:await(async()=>{for(let i=0;;i++)try{return await Prize.state(app)}catch(e){if(i>1)throw e;await wait(1200)}})();went=true}catch(e){went=false;D.n=Math.max(D.n,seen())}
