@@ -178,7 +178,7 @@ const ready=()=>document.documentElement.classList.add("in"),grown=wait(1500); /
 $("up").onclick=()=>location.href=DEMO||Q.has("t")?"/tester/":app?PICK:"/";if(ICON&&!app&&!Q.has("t"))$("up").hidden=true;
 const name=a=>a==="fun"?"Fun English":"Step English",KEY="class-seen-"+app;
 const seen=()=>{if(DEMO)return 17;try{return +localStorage.getItem(KEY)||0}catch(e){return 0}},keep=n=>{if(!DEMO)try{localStorage.setItem(KEY,n)}catch(e){}};
-const say=t=>Promise.race([wait(3500),new Promise(r=>{if(!("speechSynthesis"in window))return r();speechSynthesis.cancel();const u=window._u=new SpeechSynthesisUtterance(t);u.lang="en-US";const x=speechSynthesis.getVoices().find(x=>/en[-_]US/i.test(x.lang));if(x)u.voice=x;u.rate=.9;u.onend=u.onerror=()=>r();speechSynthesis.speak(u)})]);
+const say=t=>Promise.race([wait(4500),new Promise(r=>{if(!("speechSynthesis"in window))return r();speechSynthesis.cancel();const u=window._u=new SpeechSynthesisUtterance(t);u.lang="en-US";const x=abcVoice();if(x)u.voice=x;u.rate=abcVoice.rate;u.onend=u.onerror=()=>r();speechSynthesis.speak(u)})]);
 let ac;const ding=n=>{try{ac=ac||new AudioContext();(n?[523,659,784,1047]:[659,880]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)})}catch(e){}};
 let D={n:0,g:[],u:[]},cur=0,shown=0,busy=false,run=0,went=true,step=1,view=0,two=false,leaf=null;
 // Pages: 0 = cover, 1-6 = the 6 places with 8 stickers each, 7 = golden animals, 8 = big stickers. A full book (48) starts the next one.

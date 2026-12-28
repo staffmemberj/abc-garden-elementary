@@ -1,6 +1,8 @@
 // Special garden things, for both apps and the class tablet (Brian, Dec 28: "show off to friends", "something we work on together").
 // g = every day of a week, u = a whole unit, c = the class goal. A kid's 1st, 2nd, 3rd ... one of a kind follows the lists below, then the list starts again.
 // Saved with the garden: G.sp = {id: {p: place, s: 1 when opened}}. ids: g2027-01-11 (that week), u05 (unit), c01 (class goal 1). Nothing is ever taken away.
+// ONE VOICE for the whole app (Brian, Dec 28: "Use the same TTS for the sticker book as you do the exercises" ... "or really any part of the app"). The same choice and speed as the exercises. New pages: u.voice=abcVoice(), u.rate=abcVoice.rate.
+window.abcVoice=()=>{if(!("speechSynthesis"in window))return null;const L=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)),us=L.filter(v=>/en[-_]US/i.test(v.lang));return us.find(v=>/Samantha|Google US|Aria|Jenny|Ava/i.test(v.name))||us[0]||L[0]||null};abcVoice.rate=.75;abcVoice(); // the first call wakes the list on Android
 window.Prize=(()=>{
  const GOAL=20; // finished days of the whole class together. About 60% of 8 kids x 4 open days a week. The count never goes back.
  const EVENTS=[{id:"e01",name:"Board Game Day",day:"2027-01-30",t:"a Board Game sticker",f:"boardgame",w:112,h:100}];

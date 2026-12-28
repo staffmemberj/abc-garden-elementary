@@ -664,7 +664,7 @@ const Buddy=(()=>{let el,A,N=1,at=0,t;const wait=ms=>new Promise(r=>setTimeout(r
  function to(k){if(!el||k<=at)return;at=k;place();kick('hop');el.querySelector('.bub').hidden=true}
  function bubble(s,ms=1900){if(!el)return;const b=el.querySelector('.bub');b.textContent=s;b.hidden=false;clearTimeout(t);if(ms)t=setTimeout(()=>b.hidden=true,ms)}
  // a small, high voice
- const talk=s=>Promise.race([wait(2600),new Promise(r=>{if(!('speechSynthesis'in window))return r();speechSynthesis.cancel();const u=window._b=new SpeechSynthesisUtterance(s);u.lang='en-US';const v=speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang));if(v)u.voice=v;u.pitch=1.9;u.rate=.9;u.onend=u.onerror=()=>r();speechSynthesis.speak(u)})]);
+ const talk=s=>Promise.race([wait(3500),new Promise(r=>{if(!('speechSynthesis'in window))return r();speechSynthesis.cancel();const u=window._b=new SpeechSynthesisUtterance(s);u.lang='en-US';const v=abcVoice();if(v)u.voice=v;u.rate=abcVoice.rate;u.onend=u.onerror=()=>r();speechSynthesis.speak(u)})]);
  async function echo(s,play){if(!el)return;kick('hop');bubble(s+'!');await(play?play():talk(s))}
  async function out(){if(!el)return;at=N;place();el.classList.add('out');const n=`${/^[aeiou]/.test(A)?'an':'a'} ${A}`;bubble(`Hello! I'm ${n}!`,0);await wait(450);await talk(`Hello! I'm ${n}!`)}
  function stop(){if(el)el.remove();el=null;document.body.classList.remove('hasbud')}
