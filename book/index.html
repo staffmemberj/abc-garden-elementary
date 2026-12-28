@@ -1,0 +1,186 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="theme-color" content="#dcecf7"><script id="vh">(()=>{const d=document.documentElement,A=/Android/.test(navigator.userAgent),f=()=>{const L=[innerHeight,d.clientHeight],v=window.visualViewport;if(v&&v.scale<1.01&&v.height>innerHeight*.7)L.push(v.height);if(A){L.push(outerHeight);if(innerWidth<innerHeight&&matchMedia("(display-mode:standalone)").matches)L.push(screen.height-50)}const h=Math.min(...L.filter(x=>x>200));if(isFinite(h))d.style.setProperty("--vh",h/100+"px")};f();addEventListener("resize",f);addEventListener("pageshow",f);addEventListener("load",f);if(window.visualViewport)visualViewport.addEventListener("resize",f)})()</script><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My sticker book · ABC Garden</title><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><style>:root{color-scheme:light;--blue:#2b5f9c;--ink:#1e272e;--line:#d5dee6}
+html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+#scene{position:fixed;left:0;bottom:0;width:100%;height:clamp(60px,15vh,150px);z-index:-1}
+body{margin:0;min-height:calc(var(--vh,1svh)*100);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow-x:clip}
+/* a white strip over the full width, like the class pages (Brian, Dec 28: the logo has a white background) */
+header{--w:436px;display:flex;align-items:center;gap:8px;padding:max(4px,env(safe-area-inset-top)) max(12px,calc((100% - var(--w))/2)) 4px;width:100%;background:#fff;box-shadow:0 1px 0 #e6e6e6}
+header img{height:30px;width:auto;margin-right:auto}
+header button{border:0;background:none;color:var(--blue);font-family:inherit;font-weight:800;font-size:15px;line-height:1.2;min-height:44px;padding:0 8px;cursor:pointer}
+#up{flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#eaf3fb;display:grid;place-items:center}#up svg{width:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+main{width:calc(100% - 24px);max-width:420px;margin-inline:auto;background:#fff;border-radius:26px;box-shadow:0 4px 0 #cfdbe4,0 8px 18px rgba(43,95,156,.08);padding:clamp(12px,calc(var(--vh,1svh)*3),28px) 18px;display:grid;gap:clamp(8px,calc(var(--vh,1svh)*1.9),16px);text-align:center;margin-block:8px max(10px,env(safe-area-inset-bottom));align-self:center}
+h1,p,ol{margin:0;word-break:auto-phrase;text-wrap:balance}h1{font-size:clamp(20px,6vw,25px);line-height:1.35;font-weight:800}
+main button,main a.b{font-family:inherit;font-weight:800;font-size:17px;line-height:1.3;color:var(--ink);background:#eaf3fb;border:0;border-radius:18px;min-height:46px;padding:10px 14px;cursor:pointer;text-decoration:none;display:grid;place-content:center;justify-items:center}
+main .go.go{background:var(--blue);color:#fff;box-shadow:0 5px 0 #1d4475;font-size:18px;min-height:52px}main .go:active{transform:translateY(3px);box-shadow:0 2px 0 #1d4475}main .go small{font-weight:500;font-size:15px}
+main button:disabled{opacity:.55}.t{background:none!important;color:var(--blue)!important;font-size:15px!important;min-height:44px!important;padding:4px!important}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+ol{list-style:none;padding:0;display:grid;gap:clamp(6px,calc(var(--vh,1svh)*1.5),12px);text-align:left;counter-reset:n}li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;counter-increment:n;font-weight:500}li::before{content:counter(n);width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center}li b{font-weight:800}
+.k{display:inline-grid;place-items:center;vertical-align:middle;min-width:32px;height:30px;padding:0 6px;border-radius:9px;background:#eceef1;font-weight:800}.k svg{width:20px;height:20px}
+.six,.tm{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.tm button.on{background:var(--blue);color:#fff}
+.six button svg,.got svg{width:34px;height:34px;fill:var(--blue)}.six button{height:clamp(50px,calc(var(--vh,1svh)*10),68px)}.got{display:flex;justify-content:center;gap:12px}.got span{width:48px;height:48px;border-radius:12px;background:#eef3f7;display:grid;place-items:center}
+.warn{background:#eaf3fb;border-radius:14px;padding:9px 12px;font-size:15px}.s{font-size:14px;line-height:1.5}
+input[type=time]{font-family:inherit;font-weight:800;font-size:22px;line-height:1;color:inherit;border:2px solid var(--line);border-radius:14px;padding:9px;width:100%;text-align:center;background:#fff}
+@media(max-height:600px){main:has(ol){gap:6px;padding-block:10px}main ol{gap:4px}main li::before{width:26px;height:26px;font-size:14px}li{grid-template-columns:26px 1fr;line-height:1.35}.k{height:25px}main:has(ol) .warn{padding:6px 10px;font-size:14px;line-height:1.35}body{font-size:15px;line-height:1.45}h1{font-size:19px}main button,main a.b{font-size:16px;min-height:44px;padding:7px 10px}main .go{min-height:46px;font-size:16px}.got span{width:38px;height:38px}.got svg{width:26px;height:26px}}
+
+/* A kid's own sticker book (Brian, Dec 28: "a collector book of stickers where they sit and aren't moved ... look through your collection and what you got them for") */
+header{--w:1200px}main{--bar:154px;max-width:1240px;align-self:start;gap:10px;padding:12px 12px 14px}
+.trio{display:flex;gap:7px;border:1.5px solid var(--ink);border-radius:99px;padding:6px 12px}.trio svg{width:18px;height:18px;fill:var(--blue)}
+.book{--pw:min(100vw - 56px,(calc(var(--vh,1svh)*100) - var(--bar))/1.3);--ph:min(calc(var(--vh,1svh)*100) - var(--bar),var(--pw)*1.55);position:relative;width:var(--pw);height:var(--ph);margin:0 auto 6px;perspective:2400px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.book.two{--pw:min((min(100vw,1240px) - 64px)/2,(calc(var(--vh,1svh)*100) - var(--bar))/.98);--ph:calc(var(--pw)*.98);width:calc(var(--pw)*2)}
+.slot{position:absolute;top:0;width:var(--pw);height:100%}.slot.l{left:0}.slot.r{right:0}.slot.r:not(:empty),.slot.l:not(:empty){filter:none}
+.pg{position:absolute;inset:0;background:#fff;border-radius:4px 14px 14px 4px;box-shadow:0 5px 0 #cfdbe4,0 10px 20px rgba(43,95,156,.16);padding:2.2% 2.2% 0;display:flex;flex-direction:column}
+.pg.left{border-radius:14px 4px 4px 14px}.pg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(30,39,46,.2),rgba(30,39,46,.04) 4%,transparent 9%)}.pg.left::after{background:linear-gradient(270deg,rgba(30,39,46,.2),rgba(30,39,46,.04) 4%,transparent 9%)}
+.leaf{position:absolute;top:0;right:0;width:var(--pw);height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform;z-index:3}
+.leaf>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.leaf>.b{transform:rotateY(180deg)}.leaf .sh{position:absolute;inset:0;background:#1e272e;opacity:0;border-radius:14px;z-index:2;pointer-events:none}
+.book .nav{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;min-height:0;border-radius:50%;background:#fff;color:var(--blue);padding:0;box-shadow:0 3px 0 #cfdbe4,0 4px 12px rgba(43,95,156,.25);z-index:4}.book .nav svg{width:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.nav.l{left:-14px}.nav.r{right:-14px}.turning .nav{visibility:hidden}
+/* the arrows sit in the empty corners at the bottom, so they never cover a sticker */
+.book .nav{top:auto;bottom:2%;margin:0;width:46px;height:46px}.book .nav.l{left:8px}.book .nav.r{right:8px}
+.pg{padding:3% 3.5% 2%;gap:1%}.pg h2{margin:0;font-size:clamp(17px,calc(var(--ph)*.052),26px);font-weight:800;line-height:1.3}.pg .c{font-size:15px;font-weight:800;line-height:1.3}
+.pg.cover{background:var(--blue);display:grid;place-content:center;justify-items:center;gap:5%;color:#fff}.cover img{width:62%;background:#fff;border-radius:18px;padding:5% 6%}.cover p{font-size:clamp(22px,calc(var(--ph)*.07),34px);font-weight:800}
+.gr{flex:1;min-height:0;display:flex;flex-direction:column;gap:2%}.rw{flex:1;min-height:0;display:flex;justify-content:center;gap:2%}
+main .cell{flex:0 0 calc((100% - (var(--n) - 1)*2%)/var(--n));background:#f4f8fb;border-radius:14px;padding:6%;min-height:0;display:block;position:relative;height:100%}
+.st{position:absolute;inset:6%}.st img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.no .st img{filter:brightness(0);opacity:.13}
+.x{position:absolute;right:4px;bottom:4px;background:var(--blue);color:#fff;border-radius:99px;font-size:13px;line-height:1.5;padding:0 8px;z-index:1}
+.st.foil::after,.big .foil::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,220,250,.75) 45%,#fff 50%,rgba(200,240,255,.75) 55%,transparent 62%) 130% 0/250% 100% no-repeat;-webkit-mask:var(--u) center/contain no-repeat;mask:var(--u) center/contain no-repeat;animation:shine 4.5s ease-in-out infinite;pointer-events:none}@keyframes shine{0%,50%{background-position:130% 0}100%{background-position:-60% 0}}.turning .foil::after{animation-play-state:paused}
+.tabs{display:flex;gap:7px;justify-content:center}main .tabs button{flex:1 1 0;max-width:150px;padding:4px 2px;font-size:15px;min-height:44px;border-radius:14px}main .tabs .on{background:var(--blue);color:#fff}
+.card{position:fixed;inset:0;z-index:9;background:rgba(30,39,46,.55);display:grid;place-items:center;padding:18px;animation:cin .2s}@keyframes cin{from{opacity:0}}
+.big{background:#fff;border-radius:26px;width:min(100%,360px);max-height:100%;padding:18px;display:grid;gap:8px;justify-items:center;text-align:center;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{transform:scale(.7)}}.big .foil,.big .pic{position:relative;width:100%;height:min(46vh,280px)}.big .pic img{width:100%;height:100%;object-fit:contain}.big.no .pic img{filter:brightness(0);opacity:.16}
+.big b{font-size:24px;line-height:1.3}.big p{font-size:18px;font-weight:800}.big small{font-size:16px}.big .go{width:100%}
+@media(max-height:560px) and (orientation:landscape){main{--bar:138px;gap:6px;padding:8px 10px}main .tabs button{min-height:40px}.big{width:min(100%,560px);grid-template-columns:1fr 1fr;align-items:center}.big .pic{grid-row:1/span 4;height:min(70vh,260px)}}
+@media(prefers-reduced-motion:reduce){.st.foil::after,.big .foil::after,.big,.card{animation:none}}
+</style></head><body>
+<header><button id="up" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img src="/logo-vertical.png" alt="ABC Garden"><span class="trio" id="who"></span></header>
+<main><div class="book" id="b"></div><div class="tabs" id="t"></div></main><svg id="scene" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/></svg>
+<script src="/prizes.js"></script><script src="/flip.js"></script><script>const Garden=(()=>{
+const I="#1e272e",R="#dc302b",Y="#ffbe00",B="#2b5f9c",G1="#1f9e45",G2="#5dba5b",W="#fff",BR="#a5673a",BD="#7a4a28",S=`stroke="${I}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
+const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S}/>`,r=(x,y,w,h,f,k=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${k}" fill="${f}" ${S}/>`,p=(d,f="none")=>`<path d="${d}" fill="${f}" ${S}/>`;
+const PLACES=[
+ {name:"The garden",bg:'<path d="M0 0H340V330H0z" fill="#cfe9fb"/><path d="M0 150Q80 105 170 140T340 125V330H0z" fill="#a9d98c"/><path d="M0 185Q120 150 340 178V330H0z" fill="#8fce7a"/><clipPath id="ghill"><path d="M0 185Q120 150 340 178V330H0z"/></clipPath><path clip-path="url(#ghill)" d="M136 330Q152 272 192 243Q212 226 208 150H222Q230 228 211 249Q178 278 164 330z" fill="#ecd9ae"/><circle cx="296" cy="42" r="21" fill="#ffd34d"/>'},
+ {name:"The pond",bg:'<path d="M0 0H340V330H0z" fill="#d8effb"/><path d="M0 140Q60 90 130 130T340 105V330H0z" fill="#9fd6a0"/><path d="M0 170Q180 145 340 165V330H0z" fill="#8fce7a"/><ellipse cx="215" cy="228" rx="112" ry="46" fill="#ecd9ae"/><ellipse cx="215" cy="226" rx="104" ry="40" fill="#7fc4ea"/><path d="M150 222q12-6 24 0M240 240q12-6 24 0M196 208q10-5 20 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M38 52q4-16 20-12q10-14 24-2q18-2 16 14z" fill="#fff"/>'},
+ {name:"The farm",bg:'<path d="M0 0H340V330H0z" fill="#fdebc8"/><path d="M0 145Q90 100 190 138T340 118V330H0z" fill="#e6cf74"/><path d="M0 180Q160 152 340 176V330H0z" fill="#a9d06f"/><path d="M190 330L225 250H340V330z" fill="#b98352"/><path d="M212 330l22-80M250 330l12-80M290 330l4-80M330 330l-4-80" stroke="#9a6a3f" stroke-width="4"/><circle cx="52" cy="44" r="21" fill="#ffb84d"/>'},
+ {name:"The beach",bg:'<path d="M0 0H340V330H0z" fill="#bfe6fb"/><circle cx="292" cy="44" r="22" fill="#ffd34d"/><path d="M0 128H340V330H0z" fill="#58b4e4"/><path d="M30 146q12-6 24 0M120 152q12-6 24 0M210 144q12-6 24 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M0 182Q90 164 180 178T340 170V330H0z" fill="#fff"/><path d="M0 190Q90 172 180 186T340 178V330H0z" fill="#f6dfa4"/>'},
+ {name:"The snow",bg:'<path d="M0 0H340V330H0z" fill="#b9d9f2"/><path d="M0 150L62 78L118 142L190 62L268 142L306 104L340 140V330H0z" fill="#93b9dc"/><path d="M62 78l-20 24l12-4l9 8l9-8l10 4zM190 62l-24 27l14-5l10 9l11-9l14 5z" fill="#fff"/><path d="M0 172Q110 134 200 164T340 152V330H0z" fill="#eaf4fb"/><path d="M0 206Q150 176 340 200V330H0z" fill="#fff"/><g fill="#fff"><circle cx="30" cy="40" r="3.500"/><circle cx="96" cy="26" r="3"/><circle cx="140" cy="60" r="3.500"/><circle cx="250" cy="34" r="3.500"/><circle cx="312" cy="58" r="3"/></g>'},
+ {name:"Space",bg:'<path d="M0 0H340V330H0z" fill="#243a6b"/><g fill="#fff"><circle cx="24" cy="30" r="2"/><circle cx="70" cy="90" r="1.600"/><circle cx="118" cy="24" r="2"/><circle cx="170" cy="62" r="1.600"/><circle cx="214" cy="20" r="2"/><circle cx="262" cy="96" r="1.600"/><circle cx="318" cy="34" r="2"/><circle cx="150" cy="118" r="1.600"/><circle cx="30" cy="136" r="1.600"/></g><path d="M0 184Q150 140 340 178V330H0z" fill="#cfd4dc"/><g fill="#b3bac5"><ellipse cx="110" cy="212" rx="22" ry="7"/><ellipse cx="248" cy="222" rx="28" ry="8"/><ellipse cx="60" cy="286" rx="26" ry="8"/><ellipse cx="214" cy="300" rx="20" ry="6"/></g>'}];
+const PICS={},ST=k=>PICS[k]||`/stickers/${k.replace(/ /g,"-")}.webp`,E=6,im=(k,w,h)=>`<image href="${ST(k)}" x="${-w/2-E}" y="${-h-E}" width="${w+2*E}" height="${h+2*E}" preserveAspectRatio="xMidYMax meet"/>`; // Canva pictures (pics.py)
+// [what the voice says, x, y, drawing]. Eight for each place, in the order kids get them.
+const ITEMS=[
+ ["a sunflower",96,240,im("sunflower",54,88)],["tulips",44,306,im("tulips",58,60)],["mushrooms",292,310,im("mushrooms",60,54)],["a tree",48,212,im("tree",88,96)],
+ ["a bench",264,240,im("bench",74,52)],["a birdhouse",306,206,im("birdhouse",48,96)],["a swing",168,212,im("swing",82,74)],["a rainbow",150,152,im("rainbow",156,96),1],
+ ["a boat",186,246,im("boat",78,80)],["a tent",58,208,im("tent",92,66)],["flowers",300,306,im("flowers",66,62)],["a fire",52,298,im("fire",60,66)],
+ ["a bridge",268,208,im("bridge",104,52)],["rocks",120,306,im("rocks",68,48)],["a kite",112,112,im("kite",52,96),1],["a balloon",272,124,im("balloon",74,104),1],
+ ["carrots",288,310,im("carrots",74,60)],["a pumpkin",38,306,im("pumpkin",54,54)],["an apple tree",50,216,im("apple tree",88,98)],["corn",226,318,im("corn",56,58)],
+ ["a windmill",132,190,im("windmill",76,96)],["a tractor",108,258,im("tractor",80,68)],["hay",102,314,im("hay",56,46)],["a barn",282,214,im("barn",94,92)],
+ ["a sandcastle",268,300,im("sandcastle",84,80)],["a beach ball",112,250,im("beach ball",42,42)],["an umbrella",56,246,im("umbrella",86,98)],["a shell",212,322,im("shell",40,36)],
+ ["a bucket",118,316,im("bucket",50,54)],["a palm tree",296,226,im("palm tree",84,118)],["a surfboard",228,234,im("surfboard",34,84)],["a lighthouse",150,184,im("lighthouse",60,112),1],
+ ["a snowman",60,300,im("snowman",74,92)],["a pine tree",302,232,im("pine tree",66,100)],["a sled",270,306,im("sled",76,48)],["an igloo",226,232,im("igloo",88,62)],
+ ["a cabin",74,214,im("cabin",96,86)],["mittens",212,322,im("mittens",48,42)],["hot chocolate",124,322,im("hot chocolate",44,48)],["ice skates",150,226,im("ice skates",50,46)],
+ ["a rocket",62,226,im("rocket",60,112)],["a robot",286,304,im("robot",64,82)],["a flag",214,206,im("flag",44,70)],["a planet",262,82,im("planet",86,60),1],
+ ["a moon car",116,314,im("moon car",88,60)],["a telescope",302,226,im("telescope",60,72)],["a UFO",134,92,im("UFO",80,54),1],["a satellite",206,136,im("satellite",70,50),1]
+];
+const VIS=[[196,302],[108,268],[238,270],[250,316],[18,254],[150,248],[330,262],[92,318]], ME=[170,286];
+const total=()=>ITEMS.length, placeOf=i=>Math.min(PLACES.length-1,i/8|0);
+const blank=()=>({n:0,seen:0,pos:{},vis:[],bush:"",done:[],hard:[]});
+// Past the last drawing, every new day brings another pot of flowers until more drawings are added.
+const item=i=>ITEMS[i]||["flowers",24+(i-ITEMS.length)%8*42,322,ITEMS[1][3]];
+const things=(G,pl)=>[...Array(G.seen).keys()].filter(i=>placeOf(i)===pl);
+// The sound of a pack (Brian, Dec 28: "more of a celebration style chime not just the correct answer noise"): it tears, notes run up, a big chord and sparkles. A special pack gets a longer one with ta-da.
+// wake() goes in the tap itself, because an iPhone only allows sound that starts from a tap. Lengths: normal 1.7 s, special 2.4 s; the voice waits for them.
+let AX;const wake=()=>{try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();if(AX.state!=="running")AX.resume()}catch(e){}};
+function tada(s,c=AX){if(!c)return;try{const t0=c.currentTime+.02,out=c.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=6;out.connect(c.destination);
+ const bell=(f,t,len,v)=>[[1,1],[2,.32],[3,.1]].forEach(([k,q])=>{const o=c.createOscillator(),g=c.createGain(),a=t0+t;o.frequency.value=f*k;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v*q,a+.012);g.gain.exponentialRampToValueAtTime(.0001,a+len/(k*.5+.5));o.connect(g).connect(out);o.start(a);o.stop(a+len+.02)});
+ const n=c.sampleRate*.32|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)*(i%900<520?1:.35);const z=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();z.buffer=b;q.type="bandpass";q.frequency.setValueAtTime(2200,t0+.13);q.frequency.linearRampToValueAtTime(5200,t0+.45);g.gain.value=.3;z.connect(q).connect(g).connect(out);z.start(t0+.13);
+ [523,659,784,1047].forEach((f,i)=>bell(f,.48+i*.085,.4,.2));
+ if(s){[698,880,1047,1397].forEach(f=>bell(f,.86,.34,.15));[523,784,1047,1319,1568].forEach(f=>bell(f,1.2,1.2,.15));[2093,2349,2637,3136,3520,4186].forEach((f,i)=>bell(f,1.32+i*.09,.4,.045))}
+ else{[523,784,1047,1319].forEach(f=>bell(f,.84,.86,.16));[2093,2637,3136].forEach((f,i)=>bell(f,.95+i*.09,.4,.05))}}catch(e){}}
+const PK=(s,p)=>`<img class="p${p[0]}" src="${ST(`pack${s?"-gold":""}-${p}`)}" alt="">`,pack=s=>`<span class="pk">${PK(s,"body")}${PK(s,"top")}</span>`;
+const tear=(box,s,L,foil)=>{wake();tada(s);const b=document.createElement("div");b.className="gopen";b.innerHTML=`${pack(s)}<div class="out n${L.length}">${L.map((u,i)=>`<span class="${foil?"foil":""}" style="--i:${i};--u:url('${foil||u}')"><img src="${u}" alt=""></span>`).join("")}</div>`;box.append(b);return b};
+const count=(G,pl)=>{const k=pl*8,n=Math.max(0,Math.min(8,G.seen-k));return `${PLACES[pl].name}: ${n} / 8`};
+const at=(G,k,d)=>G.pos[k]||d;
+function scene(G,o,pl,next){const L=[];
+ things(G,pl).forEach(i=>{const [t,x,y,d]=item(i),q=at(G,"i"+i,[x,y]);L.push([item(i)[4]?-1:q[1],`<g data-k="i${i}" data-t="${t}" transform="translate(${q})"><g class="in">${d}</g></g>`])});
+ G.vis.forEach((a,j)=>{if(Math.min(PLACES.length-1,j/8|0)!==pl||!o.animals[a])return;const q=at(G,"v"+j,VIS[j%8]);L.push([q[1],`<g data-k="v${j}" data-t="${/^[aeiou]/.test(a)?"an":"a"} ${a}" transform="translate(${q})"><g class="in">${im("a-"+a,48,46)}</g></g>`])});
+ Prize.list(G).forEach(z=>{if(z.p!==pl||!z.s)return;const q=at(G,z.k,[170,300]);L.push([q[1],`<g data-k="${z.k}" data-t="${z.t}" transform="translate(${q})"><g class="in gsp">${Prize.img(z)}</g></g>`])});
+ if(o.me&&pl===placeOf(Math.max(0,G.seen-1))){const q=at(G,"me"+pl,ME);L.push([q[1],`<g data-k="me${pl}" data-t="${o.me.name}" transform="translate(${q})"><g class="in"><image href="${o.me.img}" x="-34" y="-62" width="68" height="64" preserveAspectRatio="xMidYMax meet"/></g></g>`])}
+ let ghost="";if(next)for(let i=G.seen;i<ITEMS.length;i++)if(placeOf(i)===pl){const [,x,y,d]=ITEMS[i];ghost+=`<g class="ghost" transform="translate(${x} ${y})"><g filter="url(#shade${pl})" opacity="${pl===5?.22:.17}">${d}</g></g>`}
+ return `<svg class="gscene" viewBox="0 0 340 330" role="img" aria-label="${PLACES[pl].name}"><defs><filter id="shade${pl}"><feColorMatrix values="${pl===5?"0 0 0 0 1 0 0 0 0 1 0 0 0 0 1":"0 0 0 0 .12 0 0 0 0 .15 0 0 0 0 .18"} 0 0 0 1 0"/></filter></defs>${PLACES[pl].bg}${ghost}${L.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("")}</svg>`}
+// o: G, me {name,img}, animals {name:img}, save(), say(text) → promise, ding(ok), bush = may a hidden animal show today, review() → 3 questions, today() → date, onChange()
+function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.seen)pl=placeOf(G.seen);
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));let busy=false;
+ const bushOn=()=>!Prize.next(G)&&(typeof o.bush==="function"?o.bush():o.bush)&&G.n===G.seen&&G.seen>0&&G.vis.length>0&&G.bush!==o.today();
+ box.busy=()=>busy;if(o.book)Prize.bookBtn(...o.book);
+ function draw(msg){const g0=G.n>G.seen,sp=!g0&&Prize.next(G),gift=g0||!!sp,last=placeOf(Math.max(0,G.n-(g0?0:1)));box.classList.add("gbox");
+  box.innerHTML=`${scene(G,o,pl,o.next)}${pl>0?'<button class="gnav l" aria-label="Back">◀</button>':""}${pl<last&&!gift?'<button class="gnav r" aria-label="Next">▶</button>':""}
+  ${gift?`<button class="ggift${sp?" sp":""}" aria-label="Open your sticker pack">${pack(sp)}</button>`:""}
+  ${bushOn()&&pl===last?`<button class="gbush" aria-label="Who is hiding?"><svg viewBox="-44 -58 88 62">${p("M-38 0Q-46 -22 -28 -28Q-26 -50 -4 -46Q14 -58 24 -38Q44 -34 38 0z",G1)}<g class="eyes">${c(-9,-20,6.500,W)}${c(9,-20,6.500,W)}<circle cx="-8" cy="-19" r="2.800" fill="${I}"/><circle cx="10" cy="-19" r="2.800" fill="${I}"/></g></svg></button>`:""}
+  <p class="glabel" aria-live="polite">${msg||(sp?"A special pack!":gift?"Open your stickers!":bushOn()&&pl===last?"Who is hiding?":o.next?count(G,pl):"")}</p>`;
+  box.querySelectorAll(".gnav").forEach(b=>b.onclick=()=>{if(busy)return;pl+=b.classList.contains("r")?1:-1;draw()});
+  const g=box.querySelector(".ggift"),b=box.querySelector(".gbush");if(g)g.onclick=sp?openSp:open;if(b)b.onclick=()=>{if(!busy)hide()};drag()}
+ // a special present: the big picture first, then it finds its place
+ async function openSp(){if(busy)return;const z=Prize.next(G);if(!z)return;busy=true;G.sp[z.k].s=1;pl=z.p;o.save();wake();draw(Prize.why(z));box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k="${z.k}"]`);e&&(e.style.visibility="hidden");
+  const b=tear(box,1,[z.src],z.m);await wait(2460);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(1450);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
+ const label=t=>{const e=box.querySelector(".glabel");if(e)e.textContent=t};
+ async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=placeOf(i);o.save();const isNew=i>0&&i%8===0&&i<ITEMS.length;wake();
+  const [t]=item(i);draw(isNew?`Look! ${PLACES[pl].name}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${PLACES[pl].name}!`);await wait(300);if(!box.isConnected)return}
+  const b=tear(box,0,[/href="([^"]+)"/.exec(item(i)[3])[1]]);await wait(1760);
+  if(!box.isConnected)return;label(`Look! ${t}!`);await o.say(`Look! ${t}!`);await wait(350);b.remove();if(e){e.style.visibility="";e.classList.add("born")}busy=false;if(!box.isConnected)return;await wait(700);if(box.isConnected)draw();o.onChange&&o.onChange()}
+ // Tap = hear its name. Drag = move it. The place is kept.
+ function drag(){const svg=box.querySelector(".gscene");let e0=null,k=null,moved=false,off;
+  const at2=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]};
+  svg.onpointerdown=e=>{const g=e.target.closest("[data-k]");if(!g||e0)return;e.preventDefault();e0=e;k=g;moved=false;const q=at2(e),t=g.transform.baseVal[0].matrix;off=[t.e-q[0],t.f-q[1]];try{svg.setPointerCapture(e.pointerId)}catch(_){}};
+  svg.onpointermove=e=>{if(!e0||e.pointerId!==e0.pointerId)return;if(!moved&&Math.hypot(e.clientX-e0.clientX,e.clientY-e0.clientY)<8)return;if(!moved){moved=true;k.classList.add("lift");svg.append(k)}
+   const q=at2(e),x=Math.round(Math.max(18,Math.min(322,q[0]+off[0]))),y=Math.round(Math.max(60,Math.min(324,q[1]+off[1])));k.setAttribute("transform",`translate(${x},${y})`);k.dataset.xy=x+","+y};
+  svg.onpointerup=svg.onpointercancel=e=>{if(!e0||e.pointerId!==e0.pointerId)return;e0=null;if(moved){G.pos[k.dataset.k]=k.dataset.xy.split(",").map(Number);o.save();if(!busy)draw()}else if(e.type==="pointerup"&&!busy){label(k.dataset.t);k.classList.remove("hop");void k.getBoundingClientRect();k.classList.add("hop");o.say(k.dataset.t)}}}
+ // The hidden animal: 3 quick questions, one tap each. The words are ones this kid has not met or got wrong before. Nothing on the screen says so.
+ function hide(){const Q=o.review();let i=0,busy2=false;const names=G.vis.filter(a=>o.animals[a]),who=names[Math.random()*names.length|0];
+  const wrap=document.createElement("div");wrap.className="gquiz";box.append(wrap);
+  const ask=()=>{const q=Q[i];busy2=false;wrap.innerHTML=`<button class="gx" aria-label="Stop">×</button><div class="gpeek" style="--up:${i/Q.length}"><div class="ga"><img src="${o.animals[who]}" alt=""></div><svg viewBox="-44 -58 88 62">${p("M-38 0Q-46 -22 -28 -28Q-26 -50 -4 -46Q14 -58 24 -38Q44 -34 38 0z",G1)}</svg></div>
+   ${q.mode==="word"?`<img class="gpic" src="${q.img}" alt="">`:`<button class="ghear">🔊 ${q.show?q.say:"Listen"}</button>`}<div class="gopts ${q.mode}">${q.opts.map(x=>`<button data-w="${x.w}">${q.mode==="word"?x.w:`<img src="${x.img}" alt="">`}</button>`).join("")}</div>`;
+   wrap.querySelector(".gx").onclick=()=>{wrap.remove()};const h=wrap.querySelector(".ghear");if(h)h.onclick=()=>o.say(q.say);
+   wrap.querySelectorAll(".gopts button").forEach(b=>b.onclick=async()=>{if(busy2)return;const ok=b.dataset.w===q.w;o.ding(ok);if(!ok){b.disabled=true;await wait(500);if(wrap.isConnected&&!busy2)o.say(q.say);return}
+    busy2=true;b.classList.add("yes");wrap.querySelector(".gpeek").style.setProperty("--up",(i+1)/Q.length);await wait(450);await o.say(q.say);await wait(250);if(!wrap.isConnected)return;
+    if(!G.done.includes(q.w))G.done.push(q.w);G.hard=G.hard.filter(x=>x!==q.w);if(++i<Q.length)return ask();
+    G.bush=o.today();o.save();const t=`${/^[aeiou]/.test(who)?"an":"a"} ${who}`;const vi=G.vis.indexOf(who);pl=Math.min(PLACES.length-1,vi/8|0);busy=true;draw(`Hello! It's ${t}!`);box.querySelector(`[data-k=v${vi}]`)?.classList.add("born");await o.say(`Hello! It's ${t}!`);busy=false;o.onChange&&o.onChange()});
+   if(q.mode!=="word")o.say(q.say)};
+  ask()}
+ draw()}
+return {pack,tear,wake,tada,ST,show,scene,blank,ITEMS,PLACES,placeOf}})();
+{const PASS={"eagle":["heart","circle","triangle"],"chick":["triangle","moon","heart"],"nest":["moon","square","heart"],"opossum":["square","heart","triangle"],"tree hollow":["square","triangle","circle"],"honeybee":["triangle","square","diamond"],"hive":["square","diamond","heart"],"crab":["moon","circle","square"],"fox":["heart","diamond","moon"],"frog":["square","circle","diamond"],"pig":["diamond","moon","square"],"cat":["diamond","circle","moon"],"teacher":["circle","heart","moon"]},SHAPES={circle:'<circle cx="12" cy="12" r="10"/>',square:'<rect x="2.5" y="2.5" width="19" height="19" rx="1.5"/>',triangle:'<path d="M12 2.2 22.6 21.5H1.4z"/>',heart:'<path d="M12 21.6C5 16.4 1.6 12.6 1.6 8.3 1.6 5 4 2.8 6.9 2.8c2.1 0 4 1.1 5.1 3.1 1.1-2 3-3.1 5.1-3.1 2.900 0 5.300 2.200 5.300 5.500 0 4.300-3.400 8.100-10.400 13.300z"/>',diamond:'<path d="M12 .8 20.500 12 12 23.200 3.500 12z"/>',moon:'<path d="M15.500 1.800A10.300 10.300 0 1 0 22 16.600 8.600 8.600 0 0 1 15.500 1.800z"/>'},$=i=>document.getElementById(i),Q=new URLSearchParams(location.search),DEMO=Q.has("demo"),get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let me=null;try{me=JSON.parse(sessionStorage.getItem("abc-book"))}catch(e){}if(DEMO)me={a:"step",c:""};
+const PALS=["ant", "bat", "bug", "cat", "chick", "cow", "crab", "cub", "dog", "duck", "eagle", "fish", "fox", "frog", "hedgehog", "hen", "honeybee", "monkey", "opossum", "orangutan", "owl", "penguin", "pig", "rabbit", "rat", "sheep", "slug", "squirrel", "turtle"],cap=s=>s[0].toUpperCase()+s.slice(1),an=a=>(/^[aeiou]/.test(a)?"an ":"a ")+a;
+// pretend book: 21 finished days, 3 golden animals, a finished unit, the class fountain and Board Game Day
+const demo=()=>{const G={...Garden.blank(),n:21,seen:21,vis:PALS.slice(0,12),sp:{},log:{}};let d=new Date("2027-01-06T00:00Z"),i=0;while(i<21){const w=d.getUTCDay();if(w>0&&w<5){const u=i<8?5:6,s=d.toISOString().slice(0,10)+`u${u}d${i<8?i+1:i-7}`;G.log["i"+i]=s;if(i<12)G.log["v"+G.vis[i]]=s;i++}d=new Date(+d+864e5)}
+ for(const [k,x] of [["g2027-01-11","2027-01-14"],["g2027-01-18","2027-01-21"],["g2027-01-25","2027-01-28"],["u05","2027-01-19"],["c01","2027-01-20"],["e01","2027-01-30"]]){G.sp[k]={p:0,s:1};G.log[k]=x}return G};
+const G=DEMO?demo():me&&/^[a-z ]{1,20}$/.test(me.c)?{...Garden.blank(),...get(`${me.a==="fun"?"fun":"step"}-garden-${me.c.replace(" ","_")}`,{})}:null;
+$("up").onclick=()=>DEMO||!me?location.href=DEMO?"/tester/":"/":history.length>1?history.back():location.href="/"+me.a+"/";
+if(!G)location.replace("/");else{
+if(me.c&&PASS[me.c])$("who").innerHTML=PASS[me.c].map(s=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SHAPES[s]}</svg>`).join("");else $("who").hidden=true;
+const L=G.log||{},SPX=Prize.list(G).filter(z=>z.s),pic=i=>/href="([^"]+)"/.exec(Garden.ITEMS[i][3])[1];
+const date=d=>new Date(d+"T00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
+// "2027-01-08u8w1d2" -> what it was for, and when
+const read=k=>{const m=/^(\d{4}-\d\d-\d\d)(?:u(\d+)(?:w(\d+))?d(\d+))?/.exec(L[k]||"");return m?{day:date(m[1]),src:m[2]?`Unit ${m[2]}, ${m[3]?`Week ${m[3]}, `:""}Day ${m[4]}`:""}:{day:"",src:""}};
+// one place in the book: {t name, u picture, m shine, got, why, day, how = how to get it}
+const daily=i=>{const got=i<G.seen,r=read("i"+i);return {t:Garden.ITEMS[i][0],u:pic(i),got,why:r.src?`You finished ${r.src}!`:"You finished a day!",day:r.day,how:"Finish a day. Get a sticker!"}};
+const special=(t,how)=>Prize.ART[t].map((_,j)=>{const a=Prize.art(t,j),mine=SPX.filter(z=>z.type===t&&z.i%Prize.ART[t].length===j),z=mine[0];return {t:a.t,u:a.src,m:a.m,got:mine.length,why:z?t==="u"?`You finished Unit ${+z.k.slice(1)}!`:Prize.why(z):"",day:z?read(z.k).day:"",how}});
+const pal=a=>{const r=read("v"+a),got=G.vis.includes(a);return {t:an(a),u:`/stickers/a-${a.replace(/ /g,"-")}.webp`,got,why:r.src?`It was hiding in ${r.src}!`:"You found it!",day:r.day,how:"It is hiding. Finish a day!"}};
+const cut=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n)),PG=[{tab:"Garden",cover:1}];
+Garden.PLACES.forEach((p,k)=>PG.push({tab:"Garden",h:p.name,L:[...Array(8).keys()].map(i=>daily(k*8+i))}));
+PG.push({tab:"Shiny",h:"Golden animals",L:special("g","Do every day this week!")},{tab:"Shiny",h:"Finished units",L:special("u","Finish a unit!")},{tab:"Shiny",h:"Our class",L:special("c",`${Prize.GOAL} days together. Get a sticker!`)});
+cut(PALS,8).forEach((a,i)=>PG.push({tab:"Animals",h:"Hiding animals",L:a.map(pal)}));
+const EV=Prize.EVENTS.map((e,j)=>({e,z:SPX.find(z=>z.type==="e"&&z.i===j)})).filter(x=>x.z).map(({e,z})=>({t:e.name,u:z.src,m:z.m,got:1,why:Prize.why(z),day:date(e.day)}));
+cut(EV,8).forEach(a=>PG.push({tab:"Events",h:"Events",L:a})); // only events this kid came to: no empty places for the others
+const grid=n=>n>6?[3,[3,3,n-6]]:n>4?[3,[3,n-3]]:n>2?[2,[2,n-2]]:[n>1?2:1.4,[n]]; // [how wide, how many in each row]
+function make(k){const g=PG[k],e=document.createElement("div");e.className="pg"+(g.cover?" cover":"");if(g.cover){e.innerHTML='<img src="/logo-vertical.png" alt="ABC Garden"><p>My sticker book</p>';return e}
+ const n=g.L.length,has=g.L.filter(x=>x.got).length,[r,rows]=grid(n);let i=0;const cells=rows.map(c=>`<div class="rw">`+Array.from({length:c},(_,j)=>{const x=g.L[i++];return `<button class="cell${x.got?"":" no"}" data-c="${k}.${i-1}" aria-label="${x.got?x.t:"Not yet"}"><span class="st${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt="" draggable="false"></span>${x.got>1?`<span class="x">×${x.got}</span>`:""}</button>`}).join("")+"</div>").join("");
+ e.innerHTML=`<h2>${g.h}</h2><div class="gr" style="--n:${r}">${cells}</div><p class="c">${g.tab==="Events"?`${has} ${has===1?"sticker":"stickers"}`:`${has} / ${n}`}</p>`;return e}
+const say=t=>{if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=window._u=new SpeechSynthesisUtterance(t);u.lang="en-US";const v=speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang));if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)};
+function card(x){const d=document.createElement("div");d.className="card";d.setAttribute("role","dialog");d.innerHTML=`<div class="big${x.got?"":" no"}"><span class="pic${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt=""></span><b>${x.got?cap(x.t):"Not yet!"}</b><p>${x.got?x.why:x.how}</p>${x.got&&x.day?`<small>${x.day}</small>`:""}<button class="go" type="button">OK</button></div>`;
+ const off=()=>{d.remove();removeEventListener("keydown",key);"speechSynthesis"in window&&speechSynthesis.cancel()},key=e=>e.key==="Escape"&&off();d.onclick=e=>{if(e.target===d||e.target.closest(".go"))off()};addEventListener("keydown",key);document.querySelector("main").append(d);say(x.got?`${cap(x.t)}! ${x.why}`:`Not yet! ${x.how}`)}
+const TABS=[...new Set(PG.map(p=>p.tab))];$("t").innerHTML=TABS.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join("");
+const F=Flip($("b"),{count:PG.length,page:make,moved:(p,r)=>{const t=PG[r<PG.length?r:p].tab;$("t").querySelectorAll("button").forEach(e=>e.classList.toggle("on",e.dataset.t===t))},tap:t=>{const c=t.closest("[data-c]");if(!c)return false;const [a,i]=c.dataset.c.split(".");card(PG[a].L[i]);return true}});
+$("t").querySelectorAll("button").forEach(e=>e.onclick=()=>F.go(Math.max(1,PG.findIndex(p=>p.tab===e.dataset.t))));
+$("b").addEventListener("keydown",e=>{const c=e.key==="Enter"&&e.target.closest("[data-c]");if(c){const [a,i]=c.dataset.c.split(".");card(PG[a].L[i])}});
+PG.forEach(p=>(p.L||[]).forEach(x=>{new Image().src=x.u}));
+if(!Q.has("p"))setTimeout(()=>{if(!F.busy()&&!F.page()&&!document.querySelector(".card"))F.go(1)},900);else F.go(+Q.get("p"))} // it opens by itself
+}</script></body></html>

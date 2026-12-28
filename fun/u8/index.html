@@ -228,7 +228,7 @@ function scene(G,o,pl,next){const L=[];
 function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.seen)pl=placeOf(G.seen);
  const wait=ms=>new Promise(r=>setTimeout(r,ms));let busy=false;
  const bushOn=()=>!Prize.next(G)&&(typeof o.bush==="function"?o.bush():o.bush)&&G.n===G.seen&&G.seen>0&&G.vis.length>0&&G.bush!==o.today();
- box.busy=()=>busy;
+ box.busy=()=>busy;if(o.book)Prize.bookBtn(...o.book);
  function draw(msg){const g0=G.n>G.seen,sp=!g0&&Prize.next(G),gift=g0||!!sp,last=placeOf(Math.max(0,G.n-(g0?0:1)));box.classList.add("gbox");
   box.innerHTML=`${scene(G,o,pl,o.next)}${pl>0?'<button class="gnav l" aria-label="Back">◀</button>':""}${pl<last&&!gift?'<button class="gnav r" aria-label="Next">▶</button>':""}
   ${gift?`<button class="ggift${sp?" sp":""}" aria-label="Open your sticker pack">${pack(sp)}</button>`:""}
@@ -288,7 +288,7 @@ let DONE = WHO ? load(kkey('done'), {}) : {}, G = {...Garden.blank(), ...(WHO ? 
 const saveG = () => save(kkey('garden'), G), dayKey = (w,n) => `u${DATA[w].unit}w${w}d${n}`;
 const GROWN = +(q.get('garden')||0); if(WHO && GROWN>G.n){ G.n = G.seen = GROWN; saveG(); }   // fun.abcgarden.jp/?garden=6 plants a lost garden again on a new phone
 // One finished Day = one new thing in the garden, whenever it is done.
-function markDone(w,n){ if(!WHO || DONE[dayKey(w,n)]) return; DONE[dayKey(w,n)] = todayJP(); save(kkey('done'), DONE); G.n++; if(BUD && !G.vis.includes(BUD)) G.vis.push(BUD);
+function markDone(w,n){ if(!WHO || DONE[dayKey(w,n)]) return; DONE[dayKey(w,n)] = todayJP(); save(kkey('done'), DONE); G.n++; if(BUD && !G.vis.includes(BUD)) G.vis.push(BUD); Prize.daily(G, dayKey(w,n), BUD);
   const all = L => L.every(x=>DONE[dayKey(x.w,x.n)]), end = new Date(Date.parse(DATA[w].start)+7*864e5).toISOString().slice(0,10);
   if((todayJP()<end || WHO==='teacher') && all(allDays.filter(x=>x.w===w))) Prize.add(G, 'g'+DATA[w].start);   // every Day of the week, before the next week starts
   if(all(allDays.filter(x=>DATA[x.w].unit===DATA[w].unit))) Prize.add(G, 'u'+String(DATA[w].unit).padStart(2,'0'));
@@ -486,7 +486,7 @@ function review(){
   G.hard = G.hard.filter(h=>!Q.some(a=>h.startsWith(a.key)));
   return Q.map(a=>({w:a.w, say:a.w, mode:'pic', opts:mix([a, ...mix(speak.filter(b=>b!==a)).slice(0,2)]).map(b=>({w:b.w, img:b.img}))}));
 }
-function showGarden(box){ Garden.show(box, {G, animals:ANIM.v, save:saveG, say:t=>sayAsync(t), ding:cue, bush:()=>!HOME || !nextDay(), next:true, review, today:todayJP}); }
+function showGarden(box){ Garden.show(box, {G, book:['fun',WHO], animals:ANIM.v, save:saveG, say:t=>sayAsync(t), ding:cue, bush:()=>!HOME || !nextDay(), next:true, review, today:todayJP}); }
 function finishDay(){
   if(!ONLY || !WHO) return;
   const ok = steps.filter(x=>x.type==='card').every(x=>pickOf(x)!==undefined), box = document.querySelector('.gd'), say = document.querySelector('.gsay');

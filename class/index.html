@@ -132,7 +132,7 @@ function scene(G,o,pl,next){const L=[];
 function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.seen)pl=placeOf(G.seen);
  const wait=ms=>new Promise(r=>setTimeout(r,ms));let busy=false;
  const bushOn=()=>!Prize.next(G)&&(typeof o.bush==="function"?o.bush():o.bush)&&G.n===G.seen&&G.seen>0&&G.vis.length>0&&G.bush!==o.today();
- box.busy=()=>busy;
+ box.busy=()=>busy;if(o.book)Prize.bookBtn(...o.book);
  function draw(msg){const g0=G.n>G.seen,sp=!g0&&Prize.next(G),gift=g0||!!sp,last=placeOf(Math.max(0,G.n-(g0?0:1)));box.classList.add("gbox");
   box.innerHTML=`${scene(G,o,pl,o.next)}${pl>0?'<button class="gnav l" aria-label="Back">◀</button>':""}${pl<last&&!gift?'<button class="gnav r" aria-label="Next">▶</button>':""}
   ${gift?`<button class="ggift${sp?" sp":""}" aria-label="Open your sticker pack">${pack(sp)}</button>`:""}
@@ -185,7 +185,7 @@ let D={n:0,g:[],u:[]},cur=0,shown=0,busy=false,run=0,went=true,step=1,view=0,two
 const PAGES=9,FULL=48,bookNo=c=>Math.max(0,Math.ceil(c/FULL)-1),idx=i=>(i-1)%FULL,pageOf=i=>1+(idx(i)>>3),viewOf=p=>two?p+1>>1:p,last=()=>two?4:8,round=c=>Math.max(0,Math.ceil(c/GOAL)-1);
 const left=v=>two?2*v-1:-1,right=v=>two?2*v:v; // which page lies on each side
 const sum=(t,a)=>Prize.ART[t].map((_,j)=>({...Prize.art(t,j),k:t+j,n:a.reduce((s,n,i)=>i%Prize.ART[t].length===j?s+n:s,0)}));
-function specials(p){const big=p===8,L=big?[...sum("u",D.u),...sum("c",Array(Math.floor(shown/GOAL)).fill(1))]:sum("g",D.g),cols=big?3:4,rows=Math.ceil(L.length/cols),s=big?1.02:1.22;
+function specials(p){const big=p===8,L=big?[...sum("u",D.u),...sum("c",Array(Math.floor(shown/GOAL)).fill(1))]:sum("g",D.g),cols=4,rows=Math.ceil(L.length/cols),s=big?.68:1.22;
  return `<svg class="gscene" viewBox="0 0 340 330"><defs><filter id="shadeS"><feColorMatrix values="0 0 0 0 .12 0 0 0 0 .15 0 0 0 0 .18 0 0 0 1 0"/></filter></defs><path d="M0 0H340V330H0z" fill="${big?"#dcecf7":"#fff3cc"}"/>${L.map((z,i)=>{const r=i/cols|0,n=Math.min(cols,L.length-r*cols),x=170+(i%cols-(n-1)/2)*(326/cols),y=(r+1)*(330/rows)-(330/rows-z.h*s)/2;
   return `<g transform="translate(${x} ${y}) scale(${s})">${z.n?`<g data-k="${z.k}" data-t="${z.t}"><g class="in">${Prize.img(z)}</g>${z.n>1?`<rect x="${z.w/2-22}" y="-19" width="30" height="19" rx="9.500" fill="#2b5f9c"/><text class="cnt" x="${z.w/2-7}" y="-5" text-anchor="middle">×${z.n}</text>`:""}</g>`:`<image href="${z.src}" x="${-z.w/2-6}" y="${-z.h-6}" width="${z.w+12}" height="${z.h+12}" preserveAspectRatio="xMidYMax meet" filter="url(#shadeS)" opacity=".13"/>`}</g>`}).join("")}</svg>`}
 // Each page is made once and then moved around, so a turn never has to draw a page again.
