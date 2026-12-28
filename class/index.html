@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Class garden · ABC Garden</title><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden"><meta name="theme-color" content="#ffbe00">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet"><style>:root{color-scheme:light;--blue:#2b5f9c;--ink:#1e272e;--line:#d5dee6}
+<title>Class garden · ABC Garden</title><link rel="manifest" href="/class/class.webmanifest"><link rel="icon" href="/class/icon-192.png"><link rel="apple-touch-icon" href="/class/icon-192.png"><meta name="apple-mobile-web-app-title" content="Class garden"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#ffffff"><link rel="preload" as="image" href="/loading.svg">
+<style>/* loading (Brian, Dec 28): only the growing sprout until the garden is drawn with today's count */
+html:not(.in){background:url(/loading.svg) center/150px 150px no-repeat,linear-gradient(#dcecf7,#f4f9fc 75%) fixed!important}html:not(.in) body{visibility:hidden}html.in body{animation:in .35s}@keyframes in{from{opacity:0}}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><style>:root{color-scheme:light;--blue:#2b5f9c;--ink:#1e272e;--line:#d5dee6}
 html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 #scene{position:fixed;left:0;bottom:0;width:100%;height:clamp(60px,15vh,150px);z-index:-1}
@@ -126,8 +128,12 @@ function show(box,o){const G=o.G;let pl=placeOf(Math.max(0,G.seen-1));if(G.n>G.s
  draw()}
 return {show,scene,blank,ITEMS,PLACES,placeOf}})();
 {const A={},m=document.getElementById("m"),$=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),Q=new URLSearchParams(location.search),DEMO=Q.has("demo"),GOAL=Prize.GOAL;
-let app=Q.get("app");if(!["fun","step"].includes(app))app=DEMO?"step":"";
-$("up").onclick=()=>location.href=DEMO||Q.has("t")?"/tester/":app?"/class/":"/";
+// The icon and the tester button open the garden of the class that is on now (Fun 4:20-5:10, Step 5:20-6:10). At other times, or with ?pick, choose first.
+const ICON=matchMedia("(display-mode: standalone)").matches||!!navigator.standalone,PICK="/class/?pick"+(Q.has("t")?"&t":"");
+const now=()=>{const d=new Date(),t=d.getHours()*60+d.getMinutes(),w=d.getDay();return w<1||w>5||t<930||t>=1140?"":t<1035?"fun":"step"};
+let app=Q.get("app"),auto=false;if(!["fun","step"].includes(app)){app=DEMO?"step":Q.has("pick")||!(ICON||Q.has("t"))?"":now();auto=!DEMO&&!!app}
+const ready=()=>document.documentElement.classList.add("in"),grown=wait(1500); // the sprout always finishes growing
+$("up").onclick=()=>location.href=DEMO||Q.has("t")?"/tester/":app?PICK:"/";if(ICON&&!app&&!Q.has("t"))$("up").hidden=true;
 const name=a=>a==="fun"?"Fun English":"Step English",KEY="class-seen-"+app;
 const seen=()=>{if(DEMO)return 17;try{return +localStorage.getItem(KEY)||0}catch(e){return 0}},keep=n=>{if(!DEMO)try{localStorage.setItem(KEY,n)}catch(e){}};
 const say=t=>Promise.race([wait(3500),new Promise(r=>{if(!("speechSynthesis"in window))return r();speechSynthesis.cancel();const u=window._u=new SpeechSynthesisUtterance(t);u.lang="en-US";const x=speechSynthesis.getVoices().find(x=>/en[-_]US/i.test(x.lang));if(x)u.voice=x;u.rate=.9;u.onend=u.onerror=()=>r();speechSynthesis.speak(u)})]);
@@ -143,7 +149,9 @@ function specials(c){const sum=(t,a)=>{const o=[];a.forEach((n,i)=>{const z=Priz
  const goals=Array(Math.floor(c/GOAL)).fill(1),big=[...sum("c",goals),...sum("u",D.u)],small=sum("g",D.g),row=(L,y,s)=>L.map((z,i)=>({...z,w:z.w*s,h:z.h*s,x:170+(i-(L.length-1)/2)*Math.min(110*s,316/L.length),y}));
  const half=a=>[a.slice(0,Math.ceil(a.length/2)),a.slice(Math.ceil(a.length/2))],[b1,b2]=big.length>4?half(big):[big,[]],[s1,s2]=small.length>5?half(small):[small,[]];
  return [...row(b1,b2.length?200:225,b2.length?.75:1),...row(b2,262,.75),...row(s1,s2.length?288:312,.85),...row(s2,322,.8)]}
-function choose(){m.className="one";$("sw").textContent="";m.innerHTML=`<h1>Class garden</h1><button class="go" data-a="fun">Fun English</button><button class="go" data-a="step">Step English</button>`;m.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>location.href=`/class/?app=${b.dataset.a}${Q.has("t")?"&t":""}`)}
+let addAsk;const canAdd=()=>{const b=$("add");if(b&&!ICON){b.hidden=false;b.onclick=async()=>{addAsk.prompt();await addAsk.userChoice;b.hidden=true}}};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();addAsk=e;canAdd()});
+function choose(){m.className="one";$("sw").textContent="";m.innerHTML=`<h1>Class garden</h1><button class="go" data-a="fun">Fun English</button><button class="go" data-a="step">Step English</button><button id="add" hidden>Add to Home Screen</button>`;ready();if(addAsk)canAdd();m.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>location.href=`/class/?app=${b.dataset.a}${Q.has("t")?"&t":""}`)}
 function draw(msg){run++;const left=D.n-cur,r=round(cur),in_=cur-GOAL*r,top=lastPl(cur),b=base(cur),pl=view===null?top:view,G={...Garden.blank(),n:0,seen:cur?b*8+Math.max(0,in_):0};
  m.className="";m.innerHTML=`<h1 id="h">${msg||(!went?"No internet right now.":left>0?"Look what grew at home!":cur?"Our class garden":"Finish a day at home. Something will grow here!")}</h1><div class="bar" role="img" aria-label="${in_} of ${GOAL} days"><i style="width:${in_/GOAL*100}%"></i><b>Our class: ${in_} / ${GOAL} days</b></div><div class="pl" id="p"></div><button class="go" id="g" ${left>0?"":cur?"disabled":"hidden"}>${left>0?`Open the presents (${left})`:"All open!"}</button>`;
  const L=place(pl,G,[]),R=place(0,Garden.blank(),specials(cur));$("p").append(L,R);
@@ -157,6 +165,6 @@ async function open(){if(busy||D.n<=cur)return;busy=true;const from=cur,to=Math.
  if(cur%GOAL===0){const z=Prize.art("c",cur/GOAL-1),b=document.createElement("div");b.className="big";b.innerHTML=`<img src="${z.src}" alt="">`;const e=$("p").querySelector(`[data-k=c${z.i%Prize.ART.c.length}]`);e.style.visibility="hidden";$("p").lastChild.append(b);ding(1);const t=`We did it! Everyone gets ${z.t}!`;$("h").textContent=t;await say(t);await wait(500);if(me!==run)return;b.remove();e.style.visibility="";e.classList.add("born")}
  busy=false;$("g").disabled=D.n<=cur}
 async function get(){if(busy)return;try{D=DEMO?{n:20,g:[3,1],u:[2]}:await(async()=>{for(let i=0;;i++)try{return await Prize.state(app)}catch(e){if(i>1)throw e;await wait(1200)}})();went=true}catch(e){went=false;D.n=Math.max(D.n,seen())}
- cur=Math.min(seen(),D.n);step=Math.ceil((D.n-cur)/5)||1;view=null;draw()}
-if(!app)choose();else{$("sw").textContent=DEMO?"Pretend class":name(app);if(!DEMO)$("sw").onclick=()=>location.href="/class/"+(Q.has("t")?"?t":"");get();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!DEMO)get()})}
+ cur=Math.min(seen(),D.n);step=Math.ceil((D.n-cur)/5)||1;view=null;draw();await grown;ready()}
+if(!app)choose();else{$("sw").textContent=DEMO?"Pretend class":name(app);if(!DEMO)$("sw").onclick=()=>location.href=PICK;get();document.addEventListener("visibilitychange",()=>{if(document.hidden||DEMO)return;const a=now();if(auto&&!busy&&a&&a!==app)location.reload();else get()})}
 }</script></body></html>

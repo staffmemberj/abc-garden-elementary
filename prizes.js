@@ -14,7 +14,7 @@ window.Prize=(()=>{
  function add(G,k){G.sp=G.sp||{};if(G.sp[k])return false;const p=Garden.placeOf(Math.max(0,G.n-1));G.sp[k]={p};const z=list(G).find(x=>x.k===k);G.pos[k]=spot(G,p,z);return true}
  const next=G=>list(G).find(x=>!x.s);
  const why=z=>z.type==="g"?"You did every day this week!":z.type==="u"?"You finished the unit!":`Your class did ${GOAL*(z.i+1)} days together!`;
- const state=async app=>{const r=await(await fetch(`${API}/app/class?app=${app}`,{cache:"no-store"})).json(),ok=a=>(Array.isArray(a)?a:[]).filter(x=>Number.isInteger(x)&&x>0).slice(0,40);if(!Number.isInteger(r.n))throw 0;return {n:r.n,g:ok(r.g),u:ok(r.u)}};
+ const state=async app=>{const r=await(await fetch(`${API}/app/class?app=${app}`,{cache:"no-store",signal:AbortSignal.timeout?.(6000)})).json(),ok=a=>(Array.isArray(a)?a:[]).filter(x=>Number.isInteger(x)&&x>0).slice(0,40);if(!Number.isInteger(r.n))throw 0;return {n:r.n,g:ok(r.g),u:ok(r.u)}};
  // Goals the class has reached: this kid gets the present too. True = something new.
  async function cls(app,G,save){if(!ON)return false;try{const {n}=await state(app);let y=false;for(let i=1;i<=Math.min(99,Math.floor(n/GOAL));i++)y=add(G,"c"+String(i).padStart(2,"0"))||y;if(y)save();return y}catch(e){return false}}
  // This week's finished Step days: G.wk = [Monday, how many]
