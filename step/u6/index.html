@@ -668,4 +668,58 @@ document.getElementById("wk").onclick=change;
 pill();flush();
 CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):kids.length===1?use(kids[0]):lock(); // the only kid on this device opens without the shapes
 }
+</script><!-- NEW LOOK --><style>/* NEW LOOK v0.1 (sample): one soft garden behind both apps. Shared by Fun and Step. */
+html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
+body{background:none!important}
+#scene{position:fixed;left:0;right:0;bottom:0;width:100%;height:clamp(70px,17vh,150px);z-index:-1;pointer-events:none;fill:initial;stroke:none;vertical-align:0}
+.panel{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;padding:8px 4px 4px}
+.bar button{box-shadow:none}.skills .on{padding-inline:9px}
+.daymode .ask{font-size:22px}
+/* the pictures fill the screen */
+.choices.pics{flex:1;margin:16px 0 6px;min-height:0;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px}
+.pics button{position:relative;min-height:0;border:0;border-radius:22px;box-shadow:0 4px 0 #cfdbe4,0 8px 18px rgba(43,95,156,.08);padding:0}
+.pics img{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px)}
+.choices.pics .yes{box-shadow:0 0 0 4px var(--blue)}
+/* wide or low screens keep 3 side by side */
+@media(min-width:700px),(max-height:480px){.choices.pics{grid-template-columns:repeat(3,1fr);grid-template-rows:minmax(0,1fr);max-height:340px}}
+/* Grow the garden: bigger garden, tiles share the height */
+.growmode .panel{gap:0}.growmode .scene{flex:1 1 0;min-height:84px;max-height:300px;align-items:stretch;margin:10px 0;background:#fff;border-radius:22px;box-shadow:0 4px 0 #cfdbe4,0 8px 18px rgba(43,95,156,.08);padding:10px 12px;overflow:hidden}.growmode .scene .garden,.growmode .scene img{height:auto;min-height:0;align-self:stretch;margin:0}.growmode .scene img{object-fit:contain;height:100%}
+@media(max-width:699px) and (min-height:640px){.growmode .scene img{width:40%}.tiles.abc.few{gap:11px;margin-top:4px}.tiles.abc.few button{height:clamp(58px,10vh,84px);font-size:38px}}
+.tiles button{border:0;box-shadow:0 4px 0 #cfdbe4}
+.tiles .hit:disabled{box-shadow:0 4px 0 #1d4475}
+@media(max-height:600px) and (max-width:699px){.growmode .bar button{width:38px;height:38px}.growmode .slots{min-height:40px;margin-bottom:6px}.growmode .slots span{height:38px;line-height:42px}.growmode .gl{margin:4px 0}.growmode .say{min-height:42px}.tiles.abc.few button{height:50px;font-size:30px}}
+@media(min-width:700px) and (max-height:800px){.growmode .scene{margin:4px 0;min-height:70px}.growmode .slots{min-height:40px}}
+/* every other Step screen: white boxes, soft edge, no outlines */
+.bigpic,.pic img,.first .me{background:#fff;mix-blend-mode:normal;border-radius:22px;padding:10px;box-shadow:0 4px 0 #cfdbe4,0 8px 18px rgba(43,95,156,.08);width:min(100%,320px)}
+.scene img{mix-blend-mode:normal}
+.words button,.tilerow button,.four button,.cvc button,.line button,.board button,.fin>div,.res li,.pad,.six button{border:0!important;box-shadow:0 4px 0 #cfdbe4}
+.choices .yes,.cvc .on,.line .on,.four .seen{box-shadow:inset 0 0 0 4px var(--blue),0 4px 0 #cfdbe4;background:#fff}
+.board .win{box-shadow:inset 0 0 0 4px var(--yel),0 4px 0 #cfdbe4}
+.go button:not(.main){border:0;box-shadow:0 4px 0 #cfdbe4}
+.alt{border:0!important;box-shadow:0 4px 0 #cfdbe4!important}
+.dots i{background:#fff;box-shadow:inset 0 0 0 1.5px #b9c7d2}.dots i.on{box-shadow:none}
+.skills span{color:#4d5966}.skills .on{color:#fff}.skills .did{color:var(--blue)}
+.sky{background:none;border-radius:0}.sky button{border:0;box-shadow:0 5px 14px rgba(43,95,156,.25);background:radial-gradient(circle at 32% 28%,#fff 0 12%,#fff 13%,#fff 60%,#eaf3fb)}
+.mine svg{border-radius:6px}
+@media(max-height:560px) and (max-width:699px){.homemode .tlist .main,.homemode .tlist.days .main{min-height:33px;padding-block:3px}.homemode .tlist,.homemode .tlist.days{margin:3px 0 5px}.homemode h1{font-size:20px}.homemode .credit{display:none}}
+.word.robot{margin-right:0;padding-left:.35em}
+@media(max-height:560px) and (max-width:699px){.day .bar button,.panel .bar button{width:38px;height:38px}.panel.day{padding-top:2px}.day .mic{width:62px;height:62px}.day .bigpic{height:15vh;min-height:70px;padding:6px}.day .word{font-size:36px}.res li{min-height:33px}}
+@media(max-width:699px) and (min-height:700px){main:not(.chainmode) .tiles:not(.abc):not(.six):not(.five) button{min-width:66px;height:72px;font-size:38px}.slots{margin-bottom:22px}}
+</style><script>const APP='step';/* NEW LOOK v0.1 (sample): scenery + drawn icons. APP is 'fun' or 'step'. */
+(()=>{
+const S='http://www.w3.org/2000/svg',add=(id,vb,par,h)=>{const s=document.createElementNS(S,'svg');s.id=id;s.setAttribute('viewBox',vb);s.setAttribute('preserveAspectRatio',par);s.setAttribute('aria-hidden','true');s.innerHTML=h;document.body.append(s)};
+add('scene','0 0 400 120','none','<path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/>');
+const V={'🔊':'<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>','🎤':'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>','🔒':'<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>','📅':'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>','👈':'<path d="M20 12H4M10 6l-6 6 6 6"/>'};
+const R=/🔊|🎤|🔒|📅|👈/u;
+const icons=root=>{const w=document.createTreeWalker(root,4),L=[];while(w.nextNode())if(R.test(w.currentNode.data)&&!/SCRIPT|STYLE/.test(w.currentNode.parentNode.tagName))L.push(w.currentNode);
+ for(const n of L){const f=document.createElement('template');f.innerHTML=n.data.replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;').replace(new RegExp(R.source,'gu'),e=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${V[e]}</svg>`);n.replaceWith(f.content)}};
+icons(document.body);new MutationObserver(M=>{for(const m of M)for(const n of m.addedNodes)n.nodeType===3?n.parentNode&&R.test(n.data)&&icons(n.parentNode):n.nodeType===1&&icons(n)}).observe(document.body,{childList:true,subtree:true});
+if(APP!=='fun')return;
+const $=i=>document.getElementById(i),d=new URLSearchParams(location.search).get('d');
+$('back').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v16L5 12z"/></svg>';
+$('next').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l12-8z"/></svg>';
+if(ONLY){document.body.classList.add('only');$('wk').textContent='Fun English · Day '+ONLY}else if(!$('wk').hidden)$('wk').textContent='Fun English · Week '+wk;
+// brothers and sisters: the shapes moved from the top bar into "?"
+if(ONLY&&WHO){const b=document.createElement('button');b.className='other';b.id='another';b.innerHTML='Another kid is playing<br><small lang="ja">ほかの 子が あそぶ</small>';b.onclick=()=>{$('howto').classList.remove('show');lock()};$('start').after(b)}
+})();
 </script><script>(()=>{let k=[];try{k=Object.keys(localStorage).filter(x=>/^(funKids$|step-kids-)/.test(x)&&localStorage[x]!=="[]")}catch{}const f=k.includes("funKids"),s=k.some(x=>x[0]==="s");if(f!==s)return;const i=document.querySelector('img[alt="ABC Garden"]');if(!i)return;i.style.cursor="pointer";i.tabIndex=0;i.setAttribute("role","link");i.setAttribute("aria-label","ABC Garden, choose a class");i.onclick=()=>location.href="/";i.onkeydown=e=>{if(e.key==="Enter")i.onclick()}})()</script></body></html>

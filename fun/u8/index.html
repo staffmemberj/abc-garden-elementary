@@ -663,4 +663,62 @@ const startAt = +(q.get('s')||0);
 if(startAt){ requestAnimationFrame(()=>{ go(startAt,false); at=Math.min(startAt,lastOpen()); paint(); }); }
 
 if(ASK) lock(); else if(!LOCKED && !HOME && !seen && !startAt) showHow();
+</script><!-- NEW LOOK --><style>/* NEW LOOK v0.1 (sample): one soft garden behind both apps. Shared by Fun and Step. */
+html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
+body{background:none!important}
+#scene{position:fixed;left:0;right:0;bottom:0;width:100%;height:clamp(70px,17vh,150px);z-index:-1;pointer-events:none;fill:initial;stroke:none;vertical-align:0}
+/* top bar like Step: logo, one label, help */
+.days,#who{display:none!important}
+header{padding:8px 12px}
+.wk{overflow:visible;border:1.5px solid var(--ink)}
+.help{order:3}
+.card{background:none;border:0;box-shadow:none;border-radius:0;padding:8px 4px 4px;overflow:visible}
+.card::before,.tag{display:none}
+.slide{padding:12px 16px}
+.step{font-size:20px;line-height:1.25}.step .n{display:none}.hl{background:none;padding:0}
+.picbox{background:#fff;border-radius:22px;box-shadow:0 4px 0 #cfdbe4,0 8px 18px rgba(43,95,156,.08);padding:8px;margin:4px 0}
+.picbox img{box-shadow:none;border-radius:16px;width:100%;height:100%;object-fit:contain}
+.say{font-size:clamp(23px,3.8vh,32px)}
+.ans button{border:0;box-shadow:0 4px 0 #cfdbe4;width:clamp(72px,12vh,96px)}
+.ans button.yes{box-shadow:0 4px 0 #1d4475}
+/**/.big svg,.mic svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:23px;height:23px}
+.mic{display:grid;place-items:center;width:clamp(84px,15vh,112px);height:clamp(84px,15vh,112px)}.mic svg{width:50%;height:50%}
+.big.alt{background:var(--blue);color:#fff;border:0;box-shadow:0 4px 0 #1d4475}
+.speed button{padding:6px 12px}
+footer{background:none;box-shadow:none}
+.arrow{display:grid;place-items:center;border-width:2px}.arrow svg{width:22px;height:22px;fill:currentColor}
+.arrow.next{background:var(--blue);border-color:var(--blue);box-shadow:0 4px 0 #1d4475}
+.arrow:disabled{opacity:1;background:#fff;color:#b8c2ca;border-color:#d5dde3;box-shadow:none}
+.dots i{background:#fff;box-shadow:inset 0 0 0 1.5px #b9c7d2}.dots i.on{background:var(--blue);box-shadow:none}
+#ghost{display:none!important}
+/* every other Fun screen */
+body:not(.only):not(.homepage) .days{display:flex!important}
+.days button{--c:var(--blue)!important;border:0;box-shadow:0 0 0 1.5px #b9c7d2;color:var(--ink)}.days button.on,.days button.on.yel{background:var(--blue);color:#fff;box-shadow:none}
+.homepage #who:not([hidden]){display:flex!important}
+.sheet::before{display:none}.sheet{background:#fff}
+.tiles button{border:0;box-shadow:0 4px 0 #cfdbe4}.tiles button.nextup{box-shadow:inset 0 0 0 4px var(--blue),0 4px 0 #cfdbe4}.tiles button.done{box-shadow:0 4px 0 #1d4475}
+.res button{border:0;box-shadow:0 3px 0 #cfdbe4}.todo{background:#fff;box-shadow:0 3px 0 #cfdbe4}
+.locked div{border:0;box-shadow:0 3px 0 #cfdbe4}.locked div.me{background:#fff;box-shadow:inset 0 0 0 3px var(--blue)}
+.six button{border:0;box-shadow:0 4px 0 #cfdbe4}#pick .six button{background:#eef5fa}
+.ic{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;vertical-align:-5px}.lk svg{width:64px;height:64px;color:var(--blue)}
+.other{display:block;margin:12px auto 0;background:none;border:0;color:var(--blue);font:800 15px/1.3 "M PLUS Rounded 1c",system-ui;text-decoration:underline;padding:8px;cursor:pointer}
+@media(max-height:560px){.sheet{padding:10px 14px 8px}.sheet h2{font-size:18px;margin:0 0 4px}.demo{height:70px;margin:0 auto 4px}.demo .c{height:56px;top:4px}.demo .hand{top:26px}.rules{font-size:13px;gap:4px;margin-bottom:8px}#start{padding-block:7px}.other{margin-top:4px;padding:4px}.credit{margin-top:2px}.links{gap:6px}.links .big{padding-block:6px}.card .links+.hint{margin-top:-4px}.big{padding-inline:18px;min-width:0}.mic{width:62px;height:62px}.card{gap:4px;padding-top:2px}.ltr{font-size:64px}}
+.card .big{max-width:100%}@media(max-width:374px){a.big{font-size:17px;padding-inline:16px}}
+</style><script>const APP='fun';/* NEW LOOK v0.1 (sample): scenery + drawn icons. APP is 'fun' or 'step'. */
+(()=>{
+const S='http://www.w3.org/2000/svg',add=(id,vb,par,h)=>{const s=document.createElementNS(S,'svg');s.id=id;s.setAttribute('viewBox',vb);s.setAttribute('preserveAspectRatio',par);s.setAttribute('aria-hidden','true');s.innerHTML=h;document.body.append(s)};
+add('scene','0 0 400 120','none','<path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/>');
+const V={'🔊':'<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>','🎤':'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>','🔒':'<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>','📅':'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>','👈':'<path d="M20 12H4M10 6l-6 6 6 6"/>'};
+const R=/🔊|🎤|🔒|📅|👈/u;
+const icons=root=>{const w=document.createTreeWalker(root,4),L=[];while(w.nextNode())if(R.test(w.currentNode.data)&&!/SCRIPT|STYLE/.test(w.currentNode.parentNode.tagName))L.push(w.currentNode);
+ for(const n of L){const f=document.createElement('template');f.innerHTML=n.data.replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;').replace(new RegExp(R.source,'gu'),e=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${V[e]}</svg>`);n.replaceWith(f.content)}};
+icons(document.body);new MutationObserver(M=>{for(const m of M)for(const n of m.addedNodes)n.nodeType===3?n.parentNode&&R.test(n.data)&&icons(n.parentNode):n.nodeType===1&&icons(n)}).observe(document.body,{childList:true,subtree:true});
+if(APP!=='fun')return;
+const $=i=>document.getElementById(i),d=new URLSearchParams(location.search).get('d');
+$('back').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v16L5 12z"/></svg>';
+$('next').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l12-8z"/></svg>';
+if(ONLY){document.body.classList.add('only');$('wk').textContent='Fun English · Day '+ONLY}else if(!$('wk').hidden)$('wk').textContent='Fun English · Week '+wk;
+// brothers and sisters: the shapes moved from the top bar into "?"
+if(ONLY&&WHO){const b=document.createElement('button');b.className='other';b.id='another';b.innerHTML='Another kid is playing<br><small lang="ja">ほかの 子が あそぶ</small>';b.onclick=()=>{$('howto').classList.remove('show');lock()};$('start').after(b)}
+})();
 </script><script>(()=>{let k=[];try{k=Object.keys(localStorage).filter(x=>/^(funKids$|step-kids-)/.test(x)&&localStorage[x]!=="[]")}catch{}const f=k.includes("funKids"),s=k.some(x=>x[0]==="s");if(f!==s)return;const i=document.querySelector('img[alt="ABC Garden"]');if(!i)return;i.style.cursor="pointer";i.tabIndex=0;i.setAttribute("role","link");i.setAttribute("aria-label","ABC Garden, choose a class");i.onclick=()=>location.href="/";i.onkeydown=e=>{if(e.key==="Enter")i.onclick()}})()</script></body></html>
