@@ -358,7 +358,7 @@ const week=s=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()-(d.getDay()+6)
 const doneToday=()=>S.last===day(), allDone=()=>S.n>=LIST.length;
 const resting=()=>who!=="teacher"&&Prize.inWeek(G,week(day()))>=4; // this week's 4 days are finished
 const fresh=()=>{if(allDone()&&(who==="teacher"?!doneToday():week(S.last)!==week(day()))){S={...NEW,fin:1};save()}}; // fin = this unit was finished once, so none of its words are left over
-const game=()=>DAYS[S.n-1].g; // the game that goes with the day just finished
+const game=()=>on6()?"g"+S.n:DAYS[S.n-1].g; // the game that goes with the day just finished
 const gameDue=()=>doneToday()&&S.pickDay!==day();
 const ready=c=>{const mine=S,myG=G;G={...Garden.blank(),...load(plot(c),{})};S={...NEW,...load(slot(UNIT_ID,c),{})};const yes=allDone()?week(S.last)!==week(day()):gameDue()||!doneToday()&&!resting();S=mine;G=myG;return yes}; // this kid still has something to do today
 const isOpen=k=>CLASS||(LIST.includes(k)?LIST[S.n]===k&&!doneToday()&&!resting():gameDue()&&k===game());
@@ -438,11 +438,11 @@ function lock(){const back=who;hush();who="";pill();m.className="";let got=[];
  if(back)document.getElementById("no").onclick=()=>{wrong="";use(back)};
  m.querySelectorAll("[data-s]").forEach(b=>b.onclick=async()=>{if(got.length>2)return;got.push(b.dataset.s);show();if(got.length<3)return;const c=CODES.find(c=>PASS[c].every((k,i)=>k===got[i]));ding(!!c);await wait(c?650:900);if(!m.contains(b))return;if(c)return use(c,!kids.includes(c));got=[];show();document.getElementById("lt").innerHTML='Try again. Look at the message.<small class="jp" lang="ja">もう一度、Comiru の 形を 見てね</small>'})}
 function start(k){if(!isOpen(k))return home();hello=false;mode=k;document.getElementById("wk").disabled=true;ctx();if(canTalk)speechSynthesis.speak(new SpeechSynthesisUtterance("")); // opens the voice on iPhone, as on the Fun page
- scrollTo(0,0);if(LIST.includes(k))return startDay(k);if(k==="ttt")return CLASS?teams():(T={solo:true,b:Array(9).fill(""),turn:"X",q:shuf(WORDS).sort((a,b)=>bare(a).length-bare(b).length)},board());if(k==="chain")return chain();if(k==="match")return pairs();if(k==="pop")return pop6();list=(k==="grow"?growWords():shuf(WORDS));if(k==="grow"||!CLASS)list=list.slice(0,ROUND);if(k==="mix")list.sort((a,b)=>bare(a).length-bare(b).length); // short words first
+ scrollTo(0,0);if(LIST.includes(k))return startDay(k);if(GAME6[k])return start6();if(k==="ttt")return CLASS?teams():(T={solo:true,b:Array(9).fill(""),turn:"X",q:shuf(WORDS).sort((a,b)=>bare(a).length-bare(b).length)},board());if(k==="chain")return chain();if(k==="match")return pairs();if(k==="pop")return pop6();list=(k==="grow"?growWords():shuf(WORDS));if(k==="grow"||!CLASS)list=list.slice(0,ROUND);if(k==="mix")list.sort((a,b)=>bare(a).length-bare(b).length); // short words first
  at=0;log=[];card();scrollTo(0,0)}
 // Long words show most of their letters. holes = which letters the kid puts in.
 const holes=w=>[...bare(GAPS[w]||"_".repeat(bare(w).length))].flatMap((c,i)=>c==="_"?[i]:[]);
-function card(){if(mode==="grow")return grow();const w=list[at],L=holes(w).map(i=>bare(w)[i]),bad=new Set([...w].flatMap(c=>[c,...(NOTWITH[c]||"")])),more=GAPS[w]?shuf([..."bcdfghjklmnprstvwz"].filter(c=>!bad.has(c))).slice(0,2):[];busy=false;put=L0(w);ord=[];
+function card(){if(mode==="grow"||mode==="g3")return grow();const w=list[at],L=holes(w).map(i=>bare(w)[i]),bad=new Set([...w].flatMap(c=>[c,...(NOTWITH[c]||"")])),more=GAPS[w]?shuf([..."bcdfghjklmnprstvwz"].filter(c=>!bad.has(c))).slice(0,2):[];busy=false;put=L0(w);ord=[];
  do tiles=shuf([...L,...more]);while(tiles.slice(0,L.length).join("")===L.join(""));
  m.className="";
  m.innerHTML=`${mode==="ttt"?`<div class="panel"><p class="turn">${mark(T.turn)} ${T.solo?"Spell it to take the square.":"Team "+T.turn+", spell it!"}</p>`:bar()}
@@ -710,6 +710,124 @@ function end(){hush();played();
  ${CLASS?'<div class="go" style="grid-template-columns:1fr 1fr"><button id="again">Play again</button><button class="main" id="more">Back to list</button></div>':'<button class="main big" id="mg" style="margin:auto auto 0">My garden</button>'}</div>`;
  const mg=document.getElementById("mg");if(mg)mg.onclick=home;m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>say(log[b.dataset.i].w));
  if(CLASS){document.getElementById("again").onclick=()=>start(mode);document.getElementById("more").onclick=home}scrollTo(0,0)}
+// THE 12 TEXTBOOK GAMES of Step Unit 6 (Brian's card, Dec 28, 2026: "Yes, build all 12 days"). Plan + pages: step-unit-practice/Textbook_Match.
+// Rule: a game only uses Student Book pages that class finished before that app day's earliest date. Words and sentences are the book's or the lesson plan's. Our own pictures.
+const GAMES6=false; // false = only the test code (sample). true = every kid.
+const GAME6={
+ g1:{t:"Hide and find",p:"52-53",go:()=>where6()},
+ g2:{t:"Find the pairs",p:"54-55",go:()=>pairs6([["mouse","one mouse"],["mouse*2","two mice"],["fish","one fish"],["fish*2","two fish"],["fox","one fox"],["fox*2","two foxes"]])},
+ g3:{t:"Grow the garden",p:"56",go:()=>{list=shuf(["nap","miss","put"]);at=0;log=[];card()}},
+ g4:{t:"My voice match",p:"56",go:()=>voiceGame([["take_a_nap","I'm tired. I want to take a nap."],["rainforest","There are a lot of trees in a rainforest."],["teach","Teachers teach us at school."],["miss","My best friend isn't here. I miss her."]])},
+ g5:{t:"Find the pairs",p:"58-59",go:()=>pairs6(shuf([["anak_bottle","I give her milk from a bottle."],["anak_climb","She can climb trees."],["anak_nap","She takes a nap."],["dian_sad","I miss Anak!"],["anak_and_baby","She has a baby!"]]).slice(0,4))},
+ g6:{t:"Pop the word",p:"58-59",go:()=>pop66([["bottle","I give her milk from a bottle."],["fruit","She eats fruit."],["leaves","She eats leaves."],["climb","She can climb trees."],["baby","She has a baby!"],["young","I take care of young orangutans."],["milk","I give her milk."]])},
+ g7:{t:"Tic-tac-toe",p:"60-61",go:()=>askGame(),qs:["What's this?","Who's this?"],squares:[["hive",0,"It's a hive."],["nest",0,"It's a nest."],["tree",0,"It's a tree."],["egg",0,"It's an egg."],["pond",0,"It's a pond."],["dian",1,"It's Dian."],["dian_sad",1,"It's Dian."],["anak_climb",1,"It's Anak."],["anak_nap",1,"It's Anak."]]},
+ g8:{t:"My voice match",p:"60-61",go:()=>voiceGame([["tree","What's that? It's a tree."],["anak_climb","Who's this? It's Anak."],["egg","What's this? It's an egg."],["dian","Who's that? It's Dian."]])},
+ g9:{t:"Pop the picture",p:"62",go:()=>pop66([["morning","Eagles wake up in the morning."],["midday","It's midday."],["afternoon","Opossums sleep in the afternoon."],["evening","It's evening."],["night","At night, I sleep."]],1)},
+ g10:{t:"Find the pairs",p:"63",go:()=>pairs6(shuf([["mouse","It's small. It lives in the woods."],["frog","It's green. It lives in a pond."],["honeybee","It's small. It lives in a hive."],["orangutan","It's big. It lives in the rainforest."],["eagle","It's big. It lives in a nest."]]).slice(0,4))},
+ g11:{t:"Tic-tac-toe",p:"64",go:()=>askGame(),ask:"What am I?",tap:"Tap the right line.",squares:[["orangutan",0,"I'm an orangutan!",["I'm in the tree.","I'm in the pond."]],["frog",1,"I'm a frog!",["I'm in the hive.","I'm in the pond."]],["opossum",0,"I'm an opossum!",["I'm in the tree hollow.","I'm in the pond."]],["honeybee",1,"I'm a honeybee!",["I'm in the pond.","I'm in the hive."]],["fish",0,"I'm a fish!",["I'm in the pond.","I'm in the nest."]],["eagle",1,"I'm an eagle!",["I'm in the hive.","I'm in the nest."]],["crab",0,"I'm a crab!",["I'm on the sand.","I'm in the nest."]],["squirrel",1,"I'm a squirrel!",["I'm in the hive.","I'm in the woods."]],["chicks_in_nest",0,"We're chicks!",["We're in the nest.","We're in the pond."]]]},
+ g12:{t:"My voice match",p:"48-63",go:()=>voiceGame([["eagle","Eagles live in nests."],["frog","Frogs live in ponds."],["honeybee","Honeybees live in hives."],["orangutan","Orangutans live in the rainforest."]])}};
+for(const k in GAME6)MODES[k]={t:GAME6[k].t};
+for(const k of ["dian", "dian_sad", "anak_climb", "anak_nap", "anak_and_baby", "anak_bottle", "egg", "tree", "mouse", "fish", "fox", "frog", "squirrel", "crab", "eagle", "honeybee", "opossum", "pond", "hive", "nest", "chicks_in_nest", "morning", "midday", "afternoon", "evening", "night"]){IMG[k]=IMG[k]||`/step/u6/g/${k}.webp`}IMG.put=pic("put out");
+const on6=()=>GAMES6||CLASS||who==="teacher";
+function start6(){for(const k of ["dian", "dian_sad", "anak_climb", "anak_nap", "anak_and_baby", "anak_bottle", "egg", "tree", "mouse", "fish", "fox", "frog", "squirrel", "crab", "eagle", "honeybee", "opossum", "pond", "hive", "nest", "chicks_in_nest", "morning", "midday", "afternoon", "evening", "night"])new Image().src=IMG[k];GAME6[mode].go()}
+// The end of a game: no list of mistakes, just done.
+function fine6(t){hush();played();cheer();m.className=CLASS?"":"restmode";pill();
+ m.innerHTML=`<div class="panel vmid">${CLASS?"":`<h1>All done for today!</h1><p class="bye">${BYE()}</p>`}<h2>${t}</h2><button class="main big" id="mg">${CLASS?"Finish":"My garden"}</button></div>`;$d("mg").onclick=home;say(t);scrollTo(0,0)}
+const pics6=p=>{const [k,n]=p.split("*");return n?`<img class="tw a" src="${pic(k)}" alt=""><img class="tw b" src="${pic(k)}" alt="">`:`<img src="${pic(k)}" alt="">`};
+// Find the pairs: a picture and its words. Picture cards and word cards look different from the back, so the kid opens one of each. L = [[picture, words]]
+function pairs6(L){const long=L.some(x=>x[1].length>12),cards=[...shuf(L.map((_,i)=>[i,1])),...shuf(L.map((_,i)=>[i,0]))];let open=null,left=L.length;log=[];busy=false;m.className="daymode pairs6"+(long?" long":"");
+ m.innerHTML=`<div class="panel"><div class="bar turnbar"><button id="x" aria-label="Stop">×</button><p class="turn">Find the picture and its ${long?"sentence":"words"}.</p></div><div class="cards">${cards.map(([k,p],i)=>`<button data-i="${i}" class="${p?"pc":"wc"}" aria-label="${p?"picture":"words"} card"><b>${p?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 18l5.500-5 3.500 3 3-2.500 4.500 4"/></svg>':"Abc"}</b><span>${p?pics6(L[k][0]):`<em>${L[k][1]}</em>`}</span></button>`).join("")}</div><p class="uline" id="u" aria-live="polite"></p></div>`;
+ $d("x").onclick=home;const all=[...m.querySelectorAll(".cards button")];all.forEach(b=>b.onclick=async()=>{const [k,p]=cards[b.dataset.i];if(busy||b.classList.contains("up")||open&&cards[open.dataset.i][1]===p)return;b.classList.add("up");
+  if(!open){open=b;all.forEach(x=>x.classList.toggle("wait",cards[x.dataset.i][1]===p&&x!==b&&!x.classList.contains("got")));if(!p)say(L[k][1]);return}
+  const a=open;open=null;busy=true;all.forEach(x=>x.classList.remove("wait"));hush();const me=run,ok=cards[a.dataset.i][0]===k;
+  if(ok){ding(true);a.classList.add("got");b.classList.add("got");$d("u").textContent=L[k][1];log.push({w:L[k][1],ans:L[k][1],ok:true});await wait(450);if(me!==run)return;await said(L[k][1],700);if(me!==run)return;$d("u").textContent="";busy=false;if(!--left)fine6("You found all the pairs!");return}
+  if(!p)talk(L[k][1]);await wait(p?1300:2100);if(me!==run)return;a.classList.remove("up");b.classList.remove("up");busy=false})}
+// Pop: hear a word, pop the bubble with the word (or its picture), then see and hear it in a sentence. 3 bubbles, then 4, then 5. No clock: the bubbles come back.
+function pop66(L,P){const Q=shuf(L).slice(0,6);if(Q.length<6)Q.push(L[Math.random()*(L.length-1)|0]);if(Q.length>5&&Q[5][0]===Q[4][0])Q.splice(0,0,Q.pop());list=Q.map(x=>x[0]);at=0;log=[];go();
+ function go(){const [w,s]=Q[at],n=Math.min(L.length,3+(at>>1)),B=shuf([w,...shuf(L.map(x=>x[0]).filter(x=>x!==w)).slice(0,n-1)]);let first="",miss=0;busy=false;m.className="daymode pop66"+(P?" pp":"");
+  m.innerHTML=`${bar()}<h2 class="ask">Listen. Pop the ${P?"picture":"word"}.</h2><button class="say" id="h" style="align-self:center">${EAR} Listen</button><div class="sky">${B.map((x,i)=>`<button data-w="${x}" aria-label="${P?"picture":x}" style="--l:${i%3};--t:${i<3?0:1};--d:${-(i%3*1.6+(i<3?0:5))}s">${P?`<img src="${pic(x)}" alt="">`:x}</button>`).join("")}</div><p class="uline" id="u" aria-live="polite"></p></div>`;
+  $d("x").onclick=home;$d("h").onclick=()=>busy||say(w);m.querySelectorAll(".sky button").forEach(b=>b.onclick=async()=>{if(busy)return;const v=b.dataset.w,ok=v===w;first=first||v;hush();ding(ok);const me=run;b.classList.add(ok?"pop":"no");
+   if(!ok){b.disabled=true;miss++;if(miss>1)m.querySelector(`.sky [data-w="${w}"]`).classList.add("tip");await wait(700);if(me===run)talk(w);return}
+   busy=true;log.push({w,ans:first,ok:first===w});m.querySelector(".sky").classList.add("still");$d("u").textContent=s;await wait(450);if(me!==run)return;await said(s,900);if(me!==run)return;await wait(300);if(me!==run)return;++at<Q.length?go():fine6("You popped them all!")});say(w)}}
+// Hide and find (Student Book p. 53 + sheet Unit 5 Week 2, part 2): first listen and hide the animals, then say where they are.
+const THING={log:["log",48,50,55,{on:[53,27,24],"next to":[87,70,22]}],nest:["nest",50,46,48,{in:[45,42,17],under:[46,84,20],"next to":[86,50,20]}],hive:["hive",44,48,36,{under:[52,82,22],"next to":[86,44,22]}],"tree hollow":["tree-hollow",37,48,50,{in:[48,49,14],on:[49,13,17],"next to":[84,68,22]}]};
+const HIDE=[["crab",0,"log","on"],["opossum",0,"hive","under"],["chick",1,"nest","in"],["honeybee",1,"tree hollow","next to"],["chick",0,"nest","next to","in"],["crab",1,"hive","under","next to"],["opossum",0,"tree hollow","in","on"],["honeybee",1,"log","on","next to"]]; // animal, two?, thing, place, wrong place
+function where6(){const T=HIDE,Qn=([a,many])=>many?`Where are the ${a}s?`:`Where's the ${a}?`,An=([,many,th,p])=>`${many?"They're":"It's"} ${p} the ${th}.`;log=[];list=T.map(An);at=0;
+ const put=(els,[x,y,w])=>{const two=els.length>1;els.forEach((e,i)=>{const k=two?w*.78:w;e.style.left=x+(two?(i?1:-1)*k*.42:0)+"%";e.style.top=y+(two&&i?2:0)+"%";e.style.width=k+"%"})};
+ const stage=t=>{const [f,w,x,y]=THING[t[2]];return `<div class="st" id="st"><img src="/stickers/t-${f}.webp" alt="${t[2]}" style="left:${x}%;top:${y}%;width:${w}%">${`<img class="an" src="/stickers/t-${t[0]}.webp" alt="${t[0]}">`.repeat(t[1]?2:1)}</div>`};
+ const next=()=>{at++;at<T.length?turn():fine6("You found them all!")},turn=()=>at<4?hide():find();turn();
+ function hide(){const t=T[at],P=THING[t[2]][4],line=`${Qn(t)} ${An(t)}`;let miss=0;busy=false;m.className="daymode where6";m.innerHTML=`${bar()}<h2 class="ask">Listen. Hide the ${t[0]}${t[1]?"s":""}!</h2>${stage(t)}<p class="uline" id="u" aria-live="polite"></p><button class="say" id="h">${EAR} Listen</button></div>`;
+  const els=[...m.querySelectorAll(".an")],home0=[14,84,20];put(els,home0);$d("x").onclick=home;
+  for(const k in P){const b=document.createElement("button");b.className="sp";b.dataset.p=k;b.setAttribute("aria-label",k);b.style.left=P[k][0]+"%";b.style.top=P[k][1]+"%";$d("st").insertBefore(b,els[0]);b.onclick=async()=>{if(busy)return;busy=true;hush();const me=run,ok=k===t[3];put(els,P[k]);await wait(480);if(me!==run)return;ding(ok);
+    if(!ok){miss++;b.classList.add("no");b.disabled=true;put(els,home0);await wait(450);if(me!==run)return;if(miss>1||m.querySelectorAll(".sp:not(.no)").length<2)m.querySelector(`[data-p="${t[3]}"]`).classList.add("tip");busy=false;talk(line);return}
+    log.push({w:An(t),ans:An(t),ok:!miss});m.querySelectorAll(".sp").forEach(x=>x.remove());$d("h").disabled=true;els.forEach(e=>e.classList.add("hop"));$d("u").textContent=An(t);await wait(300);if(me!==run)return;await said(An(t),900);if(me!==run)return;await wait(400);if(me===run)next()}}
+  $d("h").onclick=()=>busy||say(line);say(line)}
+ function find(){const t=T[at],P=THING[t[2]][4],two=(a,b,c)=>`<span class="pair ${c}">${[a,b].map(x=>`<button data-w="${x}">${x}</button>`).join("")}</span>`,places=at%2?[t[3],t[4]]:[t[4],t[3]],R=[t[1]?"They're":"It's",t[3]];let n=0,miss=0;busy=false;
+  m.className="daymode where6 f";m.innerHTML=`${bar()}<h2 class="ask">${Qn(t)}</h2>${stage(t)}<div class="ans" id="s">${two("It's","They're","")}${two(...places,"o")}<span>the ${t[2]}.</span></div><button class="say" id="h">${EAR} Listen</button></div>`;
+  const els=[...m.querySelectorAll(".an")];put(els,P[t[3]]);els.forEach(e=>e.classList.add("hop"));$d("x").onclick=home;$d("h").onclick=()=>busy||say(Qn(t));
+  m.querySelectorAll(".pair").forEach((p,j)=>{let done=false;p.querySelectorAll("button").forEach(b=>b.onclick=async()=>{if(busy||done)return;const ok=b.dataset.w===R[j];hush();ding(ok);if(!ok){miss++;b.classList.add("no");b.disabled=true;return}
+   done=true;b.classList.add("yes");p.querySelectorAll("button").forEach(x=>x!==b&&(x.classList.add("no"),x.disabled=true));if(++n<2){talk(b.dataset.w);return}busy=true;const me=run;log.push({w:An(t),ans:An(t),ok:!miss});$d("h").disabled=true;els.forEach(e=>{e.classList.remove("hop");void e.offsetWidth;e.classList.add("hop")});await wait(450);if(me!==run)return;await said(An(t),900);if(me!==run)return;await wait(400);if(me===run)next()})});say(Qn(t))}}
+// Picture tic-tac-toe with the unit's questions. Goal: 3 in a row. The kid is X, the game is O.
+// Pick a picture, tap its question. Right = X takes the square, then the game takes one. Wrong = the game takes that square (and gets no other turn).
+// The game is kind: it only sometimes blocks (BLOCK) or finishes its own line (GRAB), so a kid who knows the question mostly wins, but can lose.
+const BLOCK=.2, GRAB=.12;
+const won3=(b,t)=>LINES.find(l=>l.every(i=>b[i]===t));
+function gameMove(b){const open=b.map((t,i)=>t?-1:i).filter(i=>i>=0),ends=t=>open.find(i=>{const c=[...b];c[i]=t;return won3(c,t)}),mine=ends("O"),yours=ends("X");
+ if(mine!==undefined&&Math.random()<GRAB)return mine;if(yours!==undefined&&Math.random()<BLOCK)return yours;const calm=open.filter(i=>i!==mine&&i!==yours);return shuf(calm.length?calm:open)[0]}
+let rematch=0; // no win = one more try, once a day
+function askGame(again=false){rematch=again?0:1;const U=GAME6[mode],Q=shuf(U.squares).slice(0,9),b=Array(9).fill("");let sq=-1;log=[];busy=false;m.className="unitmode";scrollTo(0,0);
+ m.innerHTML=`<div class="panel"><div class="bar turnbar"><button id="x" aria-label="Stop">×</button><p class="turn" id="q" aria-live="polite">Get 3 in a row. Pick a picture.</p></div>
+ <div class="board pb">${Q.map(([p],i)=>`<button data-i="${i}" aria-label="picture ${i+1}"><img src="${pic(p)}" alt=""></button>`).join("")}</div><p class="uline" id="u"></p>
+ <div class="asks">${(U.qs||["",""]).map((q,i)=>`<button data-q="${i}" disabled>${q}</button>`).join("")}</div><div class="fins hide" id="fins"><button class="say alt hide" id="again">Try again</button><button class="main big" id="more">Finish</button></div></div>`;
+ const cells=[...m.querySelectorAll("[data-i]")],asks=[...m.querySelectorAll("[data-q]")],tell=t=>$d("q").innerHTML=t;
+ const take=(i,t)=>{b[i]=t;cells[i].disabled=true;cells[i].classList.remove("on");cells[i].classList.add("took");cells[i].insertAdjacentHTML("beforeend",mark(t));cells[i].setAttribute("aria-label",`square ${i+1} ${t}`)};
+ const over=()=>{const x=won3(b,"X"),o=won3(b,"O");if(!x&&!o&&!b.every(Boolean))return false;(x||o||[]).forEach(i=>cells[i].classList.add("win"));cells.forEach(c=>c.disabled=true);
+  tell(x?"3 in a row! You win!":o?"The game got 3 in a row!":"It's a tie!");$d("u").textContent="";m.querySelector(".asks").classList.add("gone");$d("fins").classList.remove("hide");if(!x&&rematch)$d("again").classList.remove("hide");if(x)cheer();played();return true};
+ $d("x").onclick=home;$d("more").onclick=home;$d("again").onclick=()=>askGame(true);
+ cells.forEach((c,i)=>c.onclick=()=>{if(busy||b[i])return;sq=i;cells.forEach(e=>e.classList.toggle("on",e===c));asks.forEach(a=>a.disabled=false);$d("u").textContent=U.ask||"";const L=Q[i][3];if(L)asks.forEach((a,k)=>a.textContent=L[k]);tell(U.tap||"Tap the question.");if(U.ask)say(U.ask)});
+ asks.forEach((a,k)=>a.onclick=async()=>{if(busy||sq<0)return;busy=true;const [,right,ans]=Q[sq],ok=k===right,i=sq,me=(hush(),run);sq=-1;asks.forEach(e=>e.disabled=true);log.push({w:Q[i][0],ans:asks[k].textContent,ok});
+  ding(ok);take(i,ok?"X":"O");tell(ok?"Yes! You take it.":"Oh no! The game takes it.");const full=`${(Q[i][3]||U.qs)[right]} ${ans}`;$d("u").textContent=full;await wait(600);if(me!==run)return;await said(full,1500);if(me!==run)return;
+  if(over())return;if(ok){tell(`${mark("O")} The game's turn.`);await wait(700);if(me!==run)return;pop();take(gameMove(b),"O");await wait(400);if(me!==run)return;if(over())return}
+  busy=false;tell(`${mark("X")} Your turn. Pick a picture.`)})}
+function cheer(){[523,659,784,1047].forEach((hz,i)=>{const c=ctx(),o=c.createOscillator(),g=c.createGain(),s=c.currentTime+.05+i*.13;o.frequency.value=hz;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.35);o.connect(g).connect(c.destination);o.start(s);o.stop(s+.4)})}
+// My voice match: say 4 sentences, then hear your own voice in a new order and tap the picture. At the end the 4 sentences play in a row for the family.
+// No skip button (Brian): a silent kid is asked again. Only a microphone that is blocked or dead gives another game.
+// The recordings live in VOICE only: never saved, never sent, never scored, and gone when the game is closed.
+let VOICE=[];
+function trimmed(buf){const v=listenFor(buf),x=buf.getChannelData(0),r=buf.sampleRate,n=Math.round(r*.03),lv=[];for(let i=0;i+n<=x.length;i+=n){let t=0;for(let j=i;j<i+n;j++)t+=x[j]*x[j];lv.push(Math.sqrt(t/n))}
+ const top=Math.max(0,...lv);let last=lv.length-1;while(last>0&&lv[last]<top*.12)last--;const a=Math.round(v.from*r),z=Math.min(x.length,Math.round((last*.03+.35)*r)),cut=ctx().createBuffer(1,Math.max(1,z-a),r);cut.copyToChannel(x.slice(a,z),0);return {heard:v.heard,dead:top<.0003,buf:cut,gain:v.gain}}
+const playVoice=k=>playBuf(VOICE[k].buf,0,VOICE[k].gain);
+const vbar=(n,of)=>`<div class="panel"><div class="bar"><button id="x" aria-label="Stop">×</button><div class="dots">${Array.from({length:of},(_,i)=>`<i class="${i===n?"on":""}"></i>`).join("")}</div><span>${n+1} / ${of}</span></div>`;
+function voiceGame(say4){VOICE=[];log=[];list=say4;at=0;voiceSay(0)}
+const leave=()=>{VOICE=[];stopRec&&stopRec();home()};
+function voiceSay(fails){const [p,s]=list[at];busy=false;m.className="daymode voicemode";scrollTo(0,0);
+ m.innerHTML=`${vbar(at,list.length)}<h2 class="ask">Say it. Use a clear voice!</h2><img class="bigpic" src="${pic(p)}" alt=""><p class="uline read">${s}</p><div class="saybox"><button class="say alt" id="h">${EAR} Listen</button><button class="mic" id="mic" aria-label="Record">${skIcon(2)}</button><p class="msg" id="msg" aria-live="polite">Tap the red button. Say it.</p></div><div class="vnext"><button class="main big hide" id="nx">Next</button></div></div>`;
+ const msg=t=>{const e=$d("msg");if(e)e.textContent=t},mic=$d("mic"),lock=v=>{busy=v;mic.disabled=$d("h").disabled=v},nx=$d("nx");let rec=false;
+ $d("x").onclick=leave;$d("h").onclick=()=>{if(!busy)say(s)};nx.onclick=()=>{if(busy)return;hush();++at<list.length?voiceSay(fails):voiceReady()};
+ const broken=()=>{fails++;msg("The microphone is off. Ask a grown-up.");if(fails>1){nx.textContent="Play another game";nx.classList.remove("hide");nx.onclick=()=>{hush();VOICE=[];pairs6([["orangutan","orangutan"],["rainforest","rainforest"],["teach","teach"],["take_a_nap","take a nap"]])}}};
+ mic.onclick=async()=>{if(rec){stopRec&&stopRec();return}if(busy)return;hush();const me=run;let stream;lock(true);nx.classList.add("hide");ctx().resume();
+  try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error("none");
+   session("play-and-record");stream=await navigator.mediaDevices.getUserMedia({audio:MIC});if(me!==run)return;
+   rec=true;mic.disabled=false;mic.classList.add("rec");msg("Say it now! Tap again to stop.");const raw=await recordVoice(stream,7000);rec=false;mic.disabled=true;mic.classList.remove("rec");stream.getTracks().forEach(t=>t.stop());session("playback");if(me!==run)return;
+   const v=trimmed(raw);if(v.dead)return broken();if(!v.heard){msg("I can't hear you. Say it louder!");if(VOICE[at])nx.classList.remove("hide");return}
+   fails=0;VOICE[at]=v;msg("");await reopen();if(me!==run)return;msg("Listen: you");await playVoice(at);if(me!==run)return;msg("Good! Tap Next, or say it again.");nx.classList.remove("hide")
+  }catch(e){if(me===run)broken()}
+  finally{rec=false;if(stream)stream.getTracks().forEach(t=>t.stop());session("playback");if(me===run){mic.classList.remove("rec");lock(false)}}};
+ say(s)}
+function voiceReady(){m.className="daymode voicemode";m.innerHTML=`<div class="panel vmid"><h1>Now listen to YOU!</h1><p class="what">Hear your voice. Tap the picture.</p><button class="main big" id="go">Start</button></div>`;
+ $d("go").onclick=()=>{const order=shuf(VOICE.map((_,i)=>i));at=0;voiceMatch(order)}}
+function voiceMatch(order){const k=order[at],show=shuf(list.map((_,i)=>i));let first=null,left=null;busy=false;m.className="daymode voicemode";scrollTo(0,0);
+ m.innerHTML=`${vbar(at,order.length)}<h2 class="ask">Which picture is it?</h2><button class="say big" id="h">${EAR} My voice</button><div class="choices quad">${show.map(i=>`<button data-v="${i}" aria-label="picture"><img src="${pic(list[i][0])}" alt=""></button>`).join("")}</div><p class="uline" id="u"></p></div>`;
+ const hearMe=()=>{hush();return playVoice(k)};$d("x").onclick=leave;$d("h").onclick=()=>{if(!busy)hearMe()};
+ m.querySelectorAll(".quad button").forEach(b=>b.onclick=async()=>{if(busy)return;const v=+b.dataset.v,ok=v===k;first=first??v;hush();ding(ok);const me=run;
+  if(!ok){b.disabled=true;b.classList.add("no");await wait(700);if(me===run)hearMe();return}
+  busy=true;b.classList.add("yes");$d("u").textContent=list[k][1];log.push({w:list[k][1],ans:list[first][1],ok:first===k});await wait(1500);if(me!==run)return;++at<order.length?voiceMatch(order):voiceShow()});
+ hearMe()}
+function voiceShow(){hush();played();cheer();m.className="daymode voicemode";scrollTo(0,0);
+ m.innerHTML=`<div class="panel"><h1>Listen with your family!</h1><div class="choices quad show">${list.map(([p],i)=>`<button data-i="${i}" aria-label="Hear sentence ${i+1}"><img src="${pic(p)}" alt=""></button>`).join("")}</div><p class="uline" id="u"></p><button class="say big" id="all">${EAR} Play my voice</button><div class="vnext"><button class="main big alt" id="more">Finish</button></div></div>`;
+ const cells=[...m.querySelectorAll(".show button")],one=async(i,me)=>{cells.forEach((c,j)=>c.classList.toggle("yes",i===j));$d("u").textContent=list[i][1];await playVoice(i);if(me===run)cells[i].classList.remove("yes")};
+ cells.forEach((c,i)=>c.onclick=()=>{hush();one(i,run)});$d("all").onclick=async()=>{hush();const me=run;for(let i=0;i<list.length;i++){await one(i,me);if(me!==run)return;await wait(450);if(me!==run)return}};$d("more").onclick=leave}
+
 document.getElementById("wk").onclick=change;
 pill();flush();
 CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g="";try{g=sessionStorage.getItem("abc-go");sessionStorage.removeItem("abc-go")}catch(e){}return kids.includes(g)?use(g):kids.length===1?use(kids[0]):lock()})(); // the only kid on this device opens without the shapes
@@ -751,6 +869,29 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g=
 
 /* the free turn in the shine machine stands where the pack was */
 .gfree{position:absolute;left:50%;top:24%;width:34%;aspect-ratio:1;margin-left:-17%;padding:0;border:0;background:none;cursor:pointer;z-index:3;filter:drop-shadow(0 0 9px #fff) drop-shadow(0 5px 6px rgba(30,39,46,.35));animation:gfree 1.1s ease-in-out infinite}.gfree svg{width:100%;height:100%;stroke:none!important;fill:none;display:block}@keyframes gfree{50%{transform:scale(1.12)}}@media(prefers-reduced-motion:reduce){.gfree{animation:none}}
+</style><style>.pb{margin:auto}.pb button{border-color:var(--line)}.pb img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain}.pb .on{border-color:var(--blue);border-width:5px;background:#e8eef7}.pb .took{border-color:var(--ink)}.pb .took img{opacity:.28}.pb .win{background:#fff0bd;border-color:var(--yel)}.pb .win .mk{animation:hop .5s ease-in-out 3}@keyframes hop{50%{transform:scale(1.22)}}.pb .mk{stroke-width:3.4}
+.unitmode .uline{font:800 19px/1.3 var(--r);min-height:26px;margin:4px 0 8px}.asks{display:grid;grid-template-columns:1fr 1fr;gap:10px}.asks button{background:var(--blue);color:#fff;border-radius:18px;min-height:62px;padding:6px 4px;font-size:20px;box-shadow:0 4px 0 #1d4475}.asks button:disabled{background:#fff;color:#6b7280;box-shadow:inset 0 0 0 2.5px var(--line)}.asks.gone{display:none}.fins{display:flex;justify-content:center;gap:12px}.fins.hide,.fins .hide{display:none}.fins .say{min-height:54px}
+@media(max-height:600px){.unitmode .uline{font-size:16px;margin:2px 0 5px;min-height:21px}.asks button{min-height:48px;font-size:17px}}@media(min-width:700px) and (max-height:900px){.asks button{min-height:46px}.unitmode .uline{margin:2px 0 4px}}
+@media(prefers-reduced-motion:reduce){.pb .win .mk{animation:none}}
+.pb img{mix-blend-mode:multiply}.fins button{white-space:nowrap;padding-inline:20px;min-width:0}.fins .main{min-width:130px}
+.pb button .mk{top:15%;left:15%;margin:0;transform-origin:50% 50%}
+@media(min-width:700px) and (max-height:900px){.fins button,.fins .say{min-height:44px}.fins .main{padding-block:4px}}
+.voicemode .ask{margin:8px 0}.voicemode .uline.read{font-size:23px;margin:6px 0;min-height:0}.vnext{min-height:62px;display:grid;place-items:center;margin-top:8px}.vmid{justify-content:center;align-items:center;gap:18px}.quad{grid-template-columns:1fr 1fr;width:min(100%,46vh,420px);margin:auto;gap:10px}.quad button{padding:8px;aspect-ratio:1.15}.quad img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}.voicemode .uline{min-height:52px;margin:6px 0;display:grid;place-items:center}.voicemode .saybox{gap:8px}
+@media(max-height:600px){.voicemode .bigpic{height:13vh;min-height:0}.voicemode .uline.read{font-size:18px;margin:2px 0}.voicemode .uline{font-size:16px;min-height:42px}.voicemode .mic{width:60px;height:60px}.vnext{min-height:50px;margin-top:2px}.voicemode .saybox{gap:4px}.quad{width:min(100%,38vh)}}
+@media(min-width:700px) and (max-height:900px){.quad{grid-template-columns:repeat(4,1fr);width:100%}.voicemode .bigpic{height:12vh}.voicemode .mic{width:56px;height:56px}.voicemode .uline.read{font-size:19px;margin:2px 0}.voicemode .uline{min-height:32px}.vnext{min-height:46px;margin-top:2px}.voicemode .big{min-height:42px}}
+@media(min-width:700px) and (max-height:900px){.voicemode .bigpic{height:10vh}.voicemode .panel{padding-top:12px}}
+.voicemode .uline{font-weight:800;font-family:var(--r);font-size:20px;line-height:1.3}.voicemode .vnext{margin-top:14px}@media(max-height:600px){.voicemode .uline{font-size:16px}.voicemode .vnext{margin-top:8px}}@media(min-width:700px) and (max-height:900px){.voicemode .vnext{margin-top:8px}}
+.asks button:empty{visibility:hidden}.vmid{display:flex;flex-direction:column}
+.pairs6 .cards{grid-template:repeat(4,minmax(0,1fr))/repeat(3,minmax(0,1fr))}.pairs6 .cards .wc{background:#ffbe00;color:#1e272e;box-shadow:0 4px 0 #d79c00}.pairs6 .cards b{display:grid;place-items:center;font-size:21px}.pairs6 .cards b svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.pairs6 .cards .up b{display:none}.pairs6 .cards .up{background:#fff;box-shadow:inset 0 0 0 2.5px #1e272e}.pairs6 .cards .got{box-shadow:inset 0 0 0 4px #2b5f9c}.pairs6 .cards .wait{opacity:.35}
+.pairs6 .cards span{padding:6px 9px}.pairs6 .cards em{font:800 clamp(16px,5vw,21px)/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;font-style:normal;text-align:center;overflow-wrap:break-word}.pairs6.long .cards em{font-size:clamp(14px,4.2vw,20px)}.pairs6.long .cards{grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr));grid-auto-flow:column}
+.pairs6 .cards .tw{inset:auto;width:58%;height:58%}.pairs6 .cards .tw.a{left:5%;top:8%}.pairs6 .cards .tw.b{right:5%;bottom:8%}
+.pairs6 .uline,.pop66 .uline,.where6 .uline{font:800 clamp(17px,5vw,21px)/1.3 "M PLUS Rounded 1c",system-ui,sans-serif;min-height:1.35em;margin:6px 0 0;text-align:center}
+.pop66 .sky button{font:800 clamp(17px,4.8vw,21px)/1 "M PLUS Rounded 1c",system-ui,sans-serif;padding:0;width:min(31%,112px)}.pop66 .sky .still button,.pop66 .sky.still button{animation-play-state:paused}.pop66 .sky .tip,.where6 .sp.tip{background:#ffbe00}.pp .sky button{overflow:hidden;width:min(32%,128px)}.pp .sky img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.pp .sky .tip{border-color:#ffbe00;border-width:7px}
+.where6 .st{position:relative;width:min(100%,43vh);aspect-ratio:1.13;border-radius:20px;background:#dcecf7 url(/stickers/bg-s5.webp) 50% 30%/cover;overflow:hidden;margin:8px auto 0;flex:none}.where6 .st img{position:absolute;transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:normal}.where6 .an{transition:left .5s cubic-bezier(.3,1.3,.5,1),top .5s cubic-bezier(.3,1.3,.5,1),width .4s}.where6 .hop{animation:hop6 .5s ease-in-out 2}@keyframes hop6{50%{transform:translate(-50%,-72%)}}
+.where6 .st .sp{position:absolute;width:24%;aspect-ratio:1;min-height:0;transform:translate(-50%,-50%);border-radius:50%;border:4px dashed #2b5f9c;background:rgba(255,255,255,.55);padding:0;box-shadow:none}.where6 .st .sp.no{opacity:.15}.where6 .st .sp.tip{background:#ffbe00;border-style:solid}
+.where6 .ans{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font:800 clamp(18px,5vw,23px)/1.3 "M PLUS Rounded 1c",system-ui,sans-serif;margin:10px 0}.where6 .pair{display:inline-flex}.where6 .pair button{width:auto;min-width:0;min-height:46px;padding:3px 13px;font:inherit;border:3px solid #2b5f9c;box-shadow:none;background:#eaf3fb;color:#1e272e;border-radius:0}.where6 .pair button:first-child{border-radius:23px 0 0 23px;border-right-width:1.5px}.where6 .pair button:last-child{border-radius:0 23px 23px 0;border-left-width:1.5px}.where6 .pair.o button{border-color:#e08a1e;background:#fdebd3;border-radius:0}.where6 .pair .no{opacity:.25}.where6 .pair .yes{background:#ffbe00}.where6 .say{align-self:center}
+@media(max-height:600px){.where6 .st{width:min(100%,38vh)}.where6.f .st{width:min(100%,33vh)}.where6 .ans{margin:6px 0;gap:5px;font-size:17px}.where6 .pair button{min-height:40px;padding:2px 10px}}
+@media(prefers-reduced-motion:reduce){.where6 .hop{animation:none}.where6 .an{transition:none}}
 </style><!-- NEW LOOK --><style>body{visibility:visible;animation:none}/* NEW LOOK v0.1 (sample): one soft garden behind both apps. Shared by Fun and Step. */
 html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
 body{background:none!important}
