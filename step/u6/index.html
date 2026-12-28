@@ -729,6 +729,8 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):kids.length=
 </style><style>/* stickers and the sticker pack */
 .pk{position:relative;display:block;width:100%;aspect-ratio:240/330}.pk img{position:absolute;inset:0;width:100%;height:100%;filter:none!important}
 .ggift{width:34%;margin-left:-17%;top:20%;filter:drop-shadow(0 5px 6px rgba(30,39,46,.3))}.ggift.sp{width:38%;margin-left:-19%;top:16%;filter:drop-shadow(0 0 9px #fff)}
+/* light runs over the waiting shiny pack (Brian, Dec 28) */
+.ggift.sp .pk::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 46%,#fff 50%,rgba(255,255,255,.55) 54%,transparent 60%) 130% 0/260% 100% no-repeat;-webkit-mask:url(/stickers/pack-gold-body.webp) 0 0/100% 100%,url(/stickers/pack-gold-top.webp) 0 0/100% 100%;mask:url(/stickers/pack-gold-body.webp) 0 0/100% 100%,url(/stickers/pack-gold-top.webp) 0 0/100% 100%;animation:pshine 2.4s .4s ease-in-out infinite}
 .gopen{position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(255,255,255,.5);animation:gfade .25s both}
 .gopen .pk{position:absolute;left:50%;top:20%;width:34%;margin-left:-17%;animation:pdrop .5s .75s ease-in both}.gopen .pt{animation:ptear .55s .15s ease-in both;transform-origin:100% 10%}.gopen .pb{animation:pshake .3s both}
 .gopen .out{position:absolute;inset:46px 6% 5%;display:grid;grid-template-rows:100%;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2%;place-items:center}
@@ -740,9 +742,9 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):kids.length=
 .born .gfoil rect{animation:gland .95s .38s ease-in-out both}
 .born .in{animation:stick .5s cubic-bezier(.4,0,.5,1) both;transform-origin:50% 60%}
 @keyframes stick{0%{transform:scale(1.9) rotate(-10deg);opacity:.2}60%{transform:scale(.93);opacity:1}80%{transform:scale(1.05)}100%{transform:none}}
-@keyframes gland{from{transform:translateX(-130px)}to{transform:translateX(130px)}}@keyframes gfade{from{opacity:0}}@keyframes pshake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}@keyframes ptear{to{transform:translate(45%,-14%) rotate(38deg);opacity:0}}@keyframes pdrop{to{transform:translateY(130%) scale(.8);opacity:0}}
+@keyframes pshine{55%,to{background-position:-40% 0}}@keyframes gland{from{transform:translateX(-130px)}to{transform:translateX(130px)}}@keyframes gfade{from{opacity:0}}@keyframes pshake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}@keyframes ptear{to{transform:translate(45%,-14%) rotate(38deg);opacity:0}}@keyframes pdrop{to{transform:translateY(130%) scale(.8);opacity:0}}
 @keyframes sout{from{transform:translateY(12%) scale(.15);opacity:0}}@keyframes shine{to{background-position:-60% 0}}@keyframes gshine{0%,55%{transform:translateX(-130px)}100%{transform:translateX(130px)}}
-@media(prefers-reduced-motion:reduce){.gopen *,.born .in,.gfoil rect,.foil::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+@media(prefers-reduced-motion:reduce){.gopen *,.born .in,.gfoil rect,.foil::after,.ggift.sp .pk::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style><!-- NEW LOOK --><style>body{visibility:visible;animation:none}/* NEW LOOK v0.1 (sample): one soft garden behind both apps. Shared by Fun and Step. */
 html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
 body{background:none!important}
