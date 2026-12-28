@@ -4,7 +4,7 @@
 window.Prize=(()=>{
  const GOAL=20; // finished days of the whole class together. About 60% of 8 kids x 4 open days a week. The count never goes back.
  const ART={g:["fox","owl","rabbit","turtle","penguin","hedgehog","squirrel"].map(a=>[`a golden ${a}`,"g-"+a,66,68]),
-  u:[["a treehouse","treehouse",104,120]],c:[["a fountain","fountain",106,120]]};
+  u:[["a treehouse","treehouse",104,120],["a castle","castle",108,113],["a carousel","carousel",104,118],["a slide","slide",96,87],["a train","train",124,71]],c:[["a fountain","fountain",106,120]]};
  const API=window.ABC_API||"https://abc-reminders-test.staffmemberj.workers.dev",ON=location.hostname==="elementary.abcgarden.jp"||!!window.ABC_API;
  const art=(t,i)=>{const [n,f,w,h]=ART[t][i%ART[t].length];return {type:t,i,t:n,src:`/special/${f}.webp`,w,h}};
  const list=G=>{const n={g:0,u:0,c:0};return Object.keys(G.sp||{}).sort().filter(k=>ART[k[0]]).map(k=>({k,...G.sp[k],...art(k[0],n[k[0]]++)}))};
