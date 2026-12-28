@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>html{background:url(/loading.svg) center/132px 132px no-repeat,linear-gradient(#dcecf7,#f4f9fc 75%) fixed}body{visibility:hidden;animation:pre 0s 6s forwards}@keyframes pre{to{visibility:visible}}</style><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden"><meta name="theme-color" content="#ffbe00">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>html{background:url(/loading.svg) center/132px 132px no-repeat,linear-gradient(#dcecf7,#f4f9fc 75%) fixed}body{visibility:hidden;animation:pre 0s 6s forwards}@keyframes pre{to{visibility:visible}}</style><script src="/sync.js"></script><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden"><meta name="theme-color" content="#ffbe00">
 <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ABC Garden · Listen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -261,7 +261,7 @@ const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(PRE+k)) || d
 const save = (k,v) => { try{ localStorage.setItem(PRE+k, JSON.stringify(v)); }catch(e){} };
 // WHO = one word for each password (fox, crab ...): only a storage and record name, never shown. Login = 3 shapes, same as the Step page, once per device (Brian, Dec 27).
 // KIDS = the codes used on this device. One kid opens by itself; with two or more the page asks for the shapes.
-const CODES = Object.keys(PASS), KIDS = load('funKids', []).filter(c=>CODES.includes(c));
+const CODES = Object.keys(PASS), KIDS = load('funKids', load('abc-kids', []).filter(k=>k.app==='fun').map(k=>k.code)).filter(c=>CODES.includes(c));
 const HOME = q.has('home') && !ONLY;   // ?home = the garden page (fun.abcgarden.jp opens it)
 const now = load('funNow', {}), NOWOK = Date.now()-(now.t||0) < 6e5;      // who tapped in a moment ago (this survives the reload after the login)
 const WHO = NOWOK && KIDS.includes(now.c) ? now.c : KIDS.length===1 ? KIDS[0] : '';
@@ -270,7 +270,7 @@ let DONE = WHO ? load(kkey('done'), {}) : {}, G = {...Garden.blank(), ...(WHO ? 
 const saveG = () => save(kkey('garden'), G), dayKey = (w,n) => `u${DATA[w].unit}w${w}d${n}`;
 const GROWN = +(q.get('garden')||0); if(WHO && GROWN>G.n){ G.n = G.seen = GROWN; saveG(); }   // fun.abcgarden.jp/?garden=6 plants a lost garden again on a new phone
 // One finished Day = one new thing in the garden, whenever it is done.
-function markDone(w,n){ if(!WHO || DONE[dayKey(w,n)]) return; DONE[dayKey(w,n)] = todayJP(); save(kkey('done'), DONE); G.n++; saveG(); }
+function markDone(w,n){ if(!WHO || DONE[dayKey(w,n)]) return; DONE[dayKey(w,n)] = todayJP(); save(kkey('done'), DONE); G.n++; saveG(); window.abcSync && abcSync.done('fun', WHO); }
 // Dates (Brian, Dec 26: no more ticking of class days): from the week's start, one new Day opens each day, and it stays open.
 const openDates = w => DATA[w].days.map((_,i)=>new Date(Date.parse(DATA[w].start) + i*864e5).toISOString().slice(0,10));
 for(const w in DATA) openDates(w).forEach((o,i)=>DATA[w].days[i].opens = o);
@@ -471,6 +471,7 @@ function finishDay(){
   if(box) showGarden(box);
   if(say) say.textContent = ok ? '' : 'Tap ✓ or ✗ first.';
 }
+if(WHO && window.abcSync) abcSync.pull('fun', WHO).then(n=>{ if(n && (HOME || performance.now()<6000)) location.reload(); });
 paintResults(); paintLocks(); if(HOME && WHO){ document.body.classList.add('homepage'); requestAnimationFrame(()=>showGarden(document.querySelector('.gd'))); }
 // One try per child (set of days) on each question (Brian, Dec 23): on the QR pages a tapped card stays locked, also after reopening.
 // Listen still works. ?w=N alone (staff) unlocks on reload. The lock lives on the phone, so another phone gets its own try.

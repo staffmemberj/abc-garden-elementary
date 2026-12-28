@@ -1,0 +1,4 @@
+// Daily reminders. Shows the message and opens the page it names. Nothing is stored here.
+self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
+self.addEventListener("push",e=>{let m={};try{m=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(m.title||"ABC Garden",{body:m.body||"",icon:"/icon-192.png",tag:"abc",renotify:true,lang:"ja",data:{url:/^\/[a-z]*\/?$/.test(m.url||"")?m.url:"/today/"}}))});
+self.addEventListener("notificationclick",e=>{e.notification.close();const u=e.notification.data.url;e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(async c=>{const w=c.find(x=>x.focus);if(w){try{const n=await w.navigate(u);return (n||w).focus()}catch{}}return clients.openWindow(u)}))});

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>html{background:url(/loading.svg) center/132px 132px no-repeat,linear-gradient(#dcecf7,#f4f9fc 75%) fixed}body{visibility:hidden;animation:pre 0s 6s forwards}@keyframes pre{to{visibility:visible}}</style><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden"><meta name="theme-color" content="#ffbe00">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>html{background:url(/loading.svg) center/132px 132px no-repeat,linear-gradient(#dcecf7,#f4f9fc 75%) fixed}body{visibility:hidden;animation:pre 0s 6s forwards}@keyframes pre{to{visibility:visible}}</style><script src="/sync.js"></script><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden"><meta name="theme-color" content="#ffbe00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ABC Garden · Step English Phonics</title>
 <meta name="robots" content="noindex">
@@ -303,7 +303,7 @@ const NEW={n:TRY?TRY-1:0,last:"",pick:"",pickDay:""}; // n = days finished, last
 const load=(k,d)=>{if(TRY)return d;try{return JSON.parse(localStorage.getItem(PRE+k))||d}catch(e){return d}}, keep=(k,v)=>{if(TRY)return;try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch(e){}};
 const KIDS=`step-kids-${PAIR}`, NUM="Unit "+UNIT_ID.slice(1), Cap=w=>w.replace(/\b[a-z]/g,c=>c.toUpperCase());
 let hello=false, wrong=""; // hello = greet a returning kid, wrong = the code being replaced after a wrong password
-let who="",S={...NEW},kids=load(KIDS,[]).filter(c=>CODES.includes(c)); // kids = the codes used on this device, kept for the pair of units (5 and 6)
+let who="",S={...NEW},kids=load(KIDS,load("abc-kids",[]).filter(k=>k.app==="step").map(k=>k.code)).filter(c=>CODES.includes(c)); // kids = the codes used on this device, kept for the pair of units (5 and 6)
 const save=()=>keep(slot(UNIT_ID,who),S);
 let G=Garden.blank(); // the kid's garden (shared/garden.js). One garden for every unit.
 const plot=c=>`step-garden-${c.replace(" ","_")}`, saveG=()=>keep(plot(who),G);
@@ -311,7 +311,10 @@ let usedG=0;const GROWN=+(/[?&]garden=(\d+)/.exec(location.search)||[0,0])[1]; /
 const slot=(u,c)=>`step-${u}-${c.replace(" ","_")}`;
 function use(c,go){hello=kids.includes(c);if(!hello||wrong&&wrong!==c)picked(c,wrong!==c&&wrong);if(wrong)go=false; // go = a new kid starts right away
  if(wrong&&wrong!==c){kids=kids.filter(k=>k!==wrong);if(!hello)PAIR.replace("u","").split("-").forEach(n=>{const o=load(slot("u"+n,wrong));if(o){keep(slot("u"+n,c),o);localStorage.removeItem(PRE+slot("u"+n,wrong))}});const g=load(plot(wrong));if(g&&!load(plot(c))){keep(plot(c),g);localStorage.removeItem(PRE+plot(wrong))}hello=false} // a wrong password at first: the list moves to the right one
- wrong="";who=c;S={...NEW,...load(slot(UNIT_ID,c),{})};G={...Garden.blank(),...load(plot(c),{})};if(GROWN>G.n&&!usedG){usedG=1;G.n=G.seen=GROWN;saveG()}if(!kids.includes(c))kids.push(c);keep(KIDS,kids);go?begin():home()}
+ wrong="";who=c;S={...NEW,...load(slot(UNIT_ID,c),{})};G={...Garden.blank(),...load(plot(c),{})};if(GROWN>G.n&&!usedG){usedG=1;G.n=G.seen=GROWN;saveG()}if(!kids.includes(c))kids.push(c);keep(KIDS,kids);
+ const again=()=>{S={...NEW,...load(slot(UNIT_ID,c),{})};G={...Garden.blank(),...load(plot(c),{})}},pull=CLASS||TRY||!window.abcSync?Promise.resolve(false):abcSync.pull("step",c,UNIT_ID);
+ if(go)Promise.race([pull,new Promise(r=>setTimeout(r,2500))]).then(n=>{if(who!==c)return;if(n){again();home()}else begin()}); // a new phone gets the kid's finished days first
+ else{home();pull.then(n=>{if(n&&who===c&&/homemode/.test(m.className)){again();home()}})}}
 // The record: one row for each finished step goes to Brian's Google Sheet through a Google Form. Code word only, no names. Never from ?class.
 // If the phone is offline, the row waits here and goes out the next time.
 const FORM="https://docs.google.com/forms/d/e/1FAIpQLSfLsdvaknkgz98r6DVaUvrZobztdZqXtIO_RaVIpctWuW4Xrg/formResponse";
@@ -334,7 +337,7 @@ const game=()=>DAYS[S.n-1].g; // the game that goes with the day just finished
 const gameDue=()=>doneToday()&&S.pickDay!==day();
 const ready=c=>{const mine=S;S={...NEW,...load(slot(UNIT_ID,c),{})};const yes=allDone()?week(S.last)!==week(day()):gameDue()||!doneToday()&&!resting();S=mine;return yes}; // this kid still has something to do today
 const isOpen=k=>CLASS||(LIST.includes(k)?LIST[S.n]===k&&!doneToday()&&!resting():gameDue()&&k===game());
-function finish(k){if(CLASS)return did.add(k);if(LIST[S.n]===k&&!doneToday()){S.n++;S.last=day();save();G.n++;log.filter(r=>!r.ok).map(r=>r.w.replace(/^\w+: /,"")).forEach(w=>{if(!G.hard.includes(w))G.hard.push(w)});saveG();record(k)}}
+function finish(k){if(CLASS)return did.add(k);if(LIST[S.n]===k&&!doneToday()){S.n++;S.last=day();save();G.n++;log.filter(r=>!r.ok).map(r=>r.w.replace(/^\w+: /,"")).forEach(w=>{if(!G.hard.includes(w))G.hard.push(w)});saveG();record(k);window.abcSync&&abcSync.done("step",who,UNIT_ID)}}
 function played(){if(CLASS||!gameDue())return;S.pick=mode;S.pickDay=day();if(who==="teacher")S.last=S.pickDay="";save()} // one round, then done for the day
 // The hidden animal asks 3 words: first the days the last unit ended without, then words missed on the first tap, then older words.
 // So a backlog melts away 3 words at a time, and the kid only sees an animal in a bush.
