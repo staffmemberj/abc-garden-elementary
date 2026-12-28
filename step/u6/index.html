@@ -295,9 +295,9 @@ const LIST=DAYS.map((_,i)=>"d"+(i+1)), GAMES=["mix","grow","match","pop","chain"
 // A missed day loses nothing. 4 days a week: after every 4th day it rests until Monday, then new words. After the last day the unit starts again. Each kid has an own list, saved on this device only.
 // ?class = the teacher's list: every day and game open, nothing saved.
 const CLASS=/[?&]class\b/.test(location.search), did=new Set(); // did = days finished in class mode
-const CODES=["eagle","chick","nest","opossum","tree hollow","honeybee","hive","crab","fox","frog","pig","cat"]; // one word for each password: only a storage and record name since Dec 27, 2026, never shown to families.
+const CODES=["eagle","chick","nest","opossum","tree hollow","honeybee","hive","crab","fox","frog","pig","cat","teacher"]; // one word for each password: only a storage and record name since Dec 27, 2026, never shown to families.
 // Login = 3 shapes in order, and the shapes alone say who it is (any two passwords differ in 2 places or more). They stop mix-ups between kids, nothing more: they can be read in this file.
-const PASS={"eagle":["heart","circle","triangle"],"chick":["triangle","moon","heart"],"nest":["moon","square","heart"],"opossum":["square","heart","triangle"],"tree hollow":["square","triangle","circle"],"honeybee":["triangle","square","diamond"],"hive":["square","diamond","heart"],"crab":["moon","circle","square"],"fox":["heart","diamond","moon"],"frog":["square","circle","diamond"],"pig":["diamond","moon","square"],"cat":["diamond","circle","moon"]}, SHAPES={circle:'<circle cx="12" cy="12" r="10"/>',square:'<rect x="2.5" y="2.5" width="19" height="19" rx="1.5"/>',triangle:'<path d="M12 2.2 22.6 21.5H1.4z"/>',heart:'<path d="M12 21.6C5 16.4 1.6 12.6 1.6 8.3 1.6 5 4 2.8 6.9 2.8c2.1 0 4 1.1 5.1 3.1 1.1-2 3-3.1 5.1-3.1 2.900 0 5.300 2.200 5.300 5.500 0 4.300-3.400 8.100-10.400 13.300z"/>',diamond:'<path d="M12 .8 20.500 12 12 23.200 3.500 12z"/>',moon:'<path d="M15.500 1.800A10.300 10.300 0 1 0 22 16.600 8.600 8.600 0 0 1 15.500 1.800z"/>'};
+const PASS={"eagle":["heart","circle","triangle"],"chick":["triangle","moon","heart"],"nest":["moon","square","heart"],"opossum":["square","heart","triangle"],"tree hollow":["square","triangle","circle"],"honeybee":["triangle","square","diamond"],"hive":["square","diamond","heart"],"crab":["moon","circle","square"],"fox":["heart","diamond","moon"],"frog":["square","circle","diamond"],"pig":["diamond","moon","square"],"cat":["diamond","circle","moon"],"teacher":["circle","heart","moon"]}, SHAPES={circle:'<circle cx="12" cy="12" r="10"/>',square:'<rect x="2.5" y="2.5" width="19" height="19" rx="1.5"/>',triangle:'<path d="M12 2.2 22.6 21.5H1.4z"/>',heart:'<path d="M12 21.6C5 16.4 1.6 12.6 1.6 8.3 1.6 5 4 2.8 6.9 2.8c2.1 0 4 1.1 5.1 3.1 1.1-2 3-3.1 5.1-3.1 2.900 0 5.300 2.200 5.300 5.500 0 4.300-3.400 8.100-10.400 13.300z"/>',diamond:'<path d="M12 .8 20.500 12 12 23.200 3.500 12z"/>',moon:'<path d="M15.500 1.800A10.300 10.300 0 1 0 22 16.600 8.600 8.600 0 0 1 15.500 1.800z"/>'};
 const shape=k=>`<svg class="shp" viewBox="0 0 24 24" aria-hidden="true">${SHAPES[k]}</svg>`;
 const NEW={n:TRY?TRY-1:0,last:"",pick:"",pickDay:""}; // n = days finished, last = date of the last one, pick and pickDay = the last game and its date
 const load=(k,d)=>{if(TRY)return d;try{return JSON.parse(localStorage.getItem(PRE+k))||d}catch(e){return d}}, keep=(k,v)=>{if(TRY)return;try{localStorage.setItem(PRE+k,JSON.stringify(v))}catch(e){}};
@@ -318,24 +318,24 @@ const FORM="https://docs.google.com/forms/d/e/1FAIpQLSfLsdvaknkgz98r6DVaUvrZobzt
 const LIVE=!TRY&&location.hostname==="elementary.abcgarden.jp";let rows=load("step-rows",[]),sending=false;
 async function flush(){if(sending||!LIVE&&!window.TEST_SEND)return;sending=true;
  while(rows.length){try{await fetch(FORM,{method:"POST",mode:"no-cors",keepalive:true,body:new URLSearchParams(rows[0])})}catch(e){break}rows.shift();keep("step-rows",rows)}sending=false}
-function record(k){const bad=log.filter(r=>!r.ok).map(r=>`${r.w} → ${r.ans}`).join(", ");
+function record(k){if(who==="teacher")return;const bad=log.filter(r=>!r.ok).map(r=>`${r.w} → ${r.ans}`).join(", ");
  rows.push({"entry.1333248786":who,"entry.33501157":NUM,"entry.432279287":MODES[k].t,"entry.784850567":`${log.filter(r=>r.ok).length} of ${log.length}`,"entry.847667331":bad||"none"});keep("step-rows",rows);flush()}
 // One row when a picture is picked, so Brian sees which ones are in use. The device code is made up here and says nothing about the family:
 // two pictures with one code share a device, one picture with two codes is on two devices.
 let DEV=load("step-device","");if(!DEV){const n=Math.random()*2160|0;DEV="ABCDEFGHJKLMNPQRSTUVWXYZ"[n/90|0]+(10+n%90);if(!CLASS)keep("step-device",DEV)}
-function picked(c,was){rows.push({"entry.1333248786":c,"entry.33501157":NUM,"entry.432279287":"Picked a picture","entry.784850567":"-","entry.847667331":`device ${DEV}${was?", was "+was:""}`});keep("step-rows",rows);flush()}
+function picked(c,was){if(c==="teacher")return;rows.push({"entry.1333248786":c,"entry.33501157":NUM,"entry.432279287":"Picked a picture","entry.784850567":"-","entry.847667331":`device ${DEV}${was?", was "+was:""}`});keep("step-rows",rows);flush()}
 addEventListener("online",flush);
 const day=(d=new Date(Date.now()+SHIFT*864e5))=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const week=s=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return day(d)}; // the Monday of that week
 const doneToday=()=>S.last===day(), allDone=()=>S.n>=LIST.length;
-const resting=()=>S.n>0&&S.n%4===0&&week(S.last)===week(day()); // this week's 4 days are finished
-const fresh=()=>{if(allDone()&&week(S.last)!==week(day())){S={...NEW,fin:1};save()}}; // fin = this unit was finished once, so none of its words are left over
+const resting=()=>who!=="teacher"&&S.n>0&&S.n%4===0&&week(S.last)===week(day()); // this week's 4 days are finished
+const fresh=()=>{if(allDone()&&(who==="teacher"?!doneToday():week(S.last)!==week(day()))){S={...NEW,fin:1};save()}}; // fin = this unit was finished once, so none of its words are left over
 const game=()=>DAYS[S.n-1].g; // the game that goes with the day just finished
 const gameDue=()=>doneToday()&&S.pickDay!==day();
 const ready=c=>{const mine=S;S={...NEW,...load(slot(UNIT_ID,c),{})};const yes=allDone()?week(S.last)!==week(day()):gameDue()||!doneToday()&&!resting();S=mine;return yes}; // this kid still has something to do today
 const isOpen=k=>CLASS||(LIST.includes(k)?LIST[S.n]===k&&!doneToday()&&!resting():gameDue()&&k===game());
 function finish(k){if(CLASS)return did.add(k);if(LIST[S.n]===k&&!doneToday()){S.n++;S.last=day();save();G.n++;log.filter(r=>!r.ok).map(r=>r.w.replace(/^\w+: /,"")).forEach(w=>{if(!G.hard.includes(w))G.hard.push(w)});saveG();record(k)}}
-function played(){if(CLASS||!gameDue())return;S.pick=mode;S.pickDay=day();save()} // one round, then done for the day
+function played(){if(CLASS||!gameDue())return;S.pick=mode;S.pickDay=day();if(who==="teacher")S.last=S.pickDay="";save()} // one round, then done for the day
 // The hidden animal asks 3 words: first the days the last unit ended without, then words missed on the first tap, then older words.
 // So a backlog melts away 3 words at a time, and the kid only sees an animal in a bush.
 const OLD=[{"u": "u5", "days": [[{"w": "fox", "r": ["fix", "box"]}, {"w": "frog", "r": ["fog", "from"]}, {"w": "nest", "r": ["net", "best"]}], [{"w": "web", "r": ["wet"]}, {"w": "pig", "r": ["big"]}, {"w": "crab", "r": ["crib"]}], [{"w": "hen", "r": ["ten", "pen", "men"]}, {"w": "bug", "r": ["rug", "mug", "hug"]}, {"w": "pond", "r": ["pot", "pop", "pod"]}], [{"w": "bat", "r": []}, {"w": "ant", "r": []}, {"w": "dog", "r": []}], [{"w": "cat", "r": ["cut"]}, {"w": "rat", "r": ["hat"]}, {"w": "cub", "r": ["cup"]}], [{"w": "hut", "r": ["but", "cut", "nut"]}, {"w": "tent", "r": ["ten", "went", "sent"]}, {"w": "fox", "r": ["box", "fix", "mix"]}], [{"w": "mud", "r": ["mad", "bud"]}, {"w": "net", "r": ["nut", "ten"]}, {"w": "crab", "r": ["grab", "crib"]}], [{"w": "slug", "r": []}, {"w": "hen", "r": []}, {"w": "web", "r": []}]]}]; // the unit before this one: [{u, days:[[{w,r}]]}]
@@ -672,6 +672,9 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):kids.length=
 html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
 body{background:none!important}
 #scene{position:fixed;left:0;right:0;bottom:0;width:100%;height:clamp(70px,17vh,150px);z-index:-1;pointer-events:none;fill:initial;stroke:none;vertical-align:0}
+#up{flex:0 0 auto;width:40px;height:40px;margin:-4px 0 -4px -6px;border-radius:50%;border:0;background:#eaf3fb;color:var(--blue);display:grid;place-items:center;padding:0;cursor:pointer}#up[hidden]{display:none}#up svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vertical-align:0}
+.ask #up{position:relative;z-index:12}
+@media(max-width:374px){#up{width:36px;height:36px}.logo{height:22px}}@media(max-width:340px){#up~.logo{height:19px}#up~.wk{padding-inline:6px}}
 .panel{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;padding:8px 4px 4px}
 .bar button{box-shadow:none}.skills .on{padding-inline:9px}
 .daymode .ask{font-size:22px}
@@ -714,12 +717,15 @@ const R=/🔊|🎤|🔒|📅|👈/u;
 const icons=root=>{const w=document.createTreeWalker(root,4),L=[];while(w.nextNode())if(R.test(w.currentNode.data)&&!/SCRIPT|STYLE/.test(w.currentNode.parentNode.tagName))L.push(w.currentNode);
  for(const n of L){const f=document.createElement('template');f.innerHTML=n.data.replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;').replace(new RegExp(R.source,'gu'),e=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${V[e]}</svg>`);n.replaceWith(f.content)}};
 icons(document.body);new MutationObserver(M=>{for(const m of M)for(const n of m.addedNodes)n.nodeType===3?n.parentNode&&R.test(n.data)&&icons(n.parentNode):n.nodeType===1&&icons(n)}).observe(document.body,{childList:true,subtree:true});
-if(APP!=='fun')return;
+// BACK arrow: one step up. Home and login screens go to the class page, a Fun day goes to the kid's garden.
+const top=document.querySelector('.top'),back=document.createElement('button');back.id='up';back.type='button';back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';top.prepend(back);
+if(APP==='step'){const M=document.querySelector('main'),see=()=>{back.hidden=!(/homemode|restmode/.test(M.className)||M.querySelector('.pwd'))};back.setAttribute('aria-label','Choose a class');back.onclick=()=>location.href='/';see();new MutationObserver(see).observe(M,{childList:true,attributes:true});return}
+{const day=ONLY&&WHO;back.setAttribute('aria-label',day?'My garden':'Choose a class');back.onclick=()=>location.href=day?location.pathname+'?home':'/';if(ASK)document.body.classList.add('ask')}
 const $=i=>document.getElementById(i),d=new URLSearchParams(location.search).get('d');
 $('back').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4v16L5 12z"/></svg>';
 $('next').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l12-8z"/></svg>';
-if(ONLY){document.body.classList.add('only');$('wk').textContent='Fun English · Day '+ONLY}else if(!$('wk').hidden)$('wk').textContent='Fun English · Week '+wk;
+if(ONLY){document.body.classList.add('only');$('wk').innerHTML='<span class="long">Fun English · </span>Day '+ONLY}else if(!$('wk').hidden)$('wk').innerHTML='<span class="long">Fun English · </span>Week '+wk;
 // brothers and sisters: the shapes moved from the top bar into "?"
 if(ONLY&&WHO){const b=document.createElement('button');b.className='other';b.id='another';b.innerHTML='Another kid is playing<br><small lang="ja">ほかの 子が あそぶ</small>';b.onclick=()=>{$('howto').classList.remove('show');lock()};$('start').after(b)}
 })();
-</script><script>(()=>{let k=[];try{k=Object.keys(localStorage).filter(x=>/^(funKids$|step-kids-)/.test(x)&&localStorage[x]!=="[]")}catch{}const f=k.includes("funKids"),s=k.some(x=>x[0]==="s");if(f!==s)return;const i=document.querySelector('img[alt="ABC Garden"]');if(!i)return;i.style.cursor="pointer";i.tabIndex=0;i.setAttribute("role","link");i.setAttribute("aria-label","ABC Garden, choose a class");i.onclick=()=>location.href="/";i.onkeydown=e=>{if(e.key==="Enter")i.onclick()}})()</script></body></html>
+</script></body></html>
