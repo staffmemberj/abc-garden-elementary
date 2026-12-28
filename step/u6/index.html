@@ -712,7 +712,7 @@ function end(){hush();played();
  if(CLASS){document.getElementById("again").onclick=()=>start(mode);document.getElementById("more").onclick=home}scrollTo(0,0)}
 document.getElementById("wk").onclick=change;
 pill();flush();
-CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):kids.length===1?use(kids[0]):lock(); // the only kid on this device opens without the shapes
+CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g="";try{g=sessionStorage.getItem("abc-go");sessionStorage.removeItem("abc-go")}catch(e){}return kids.includes(g)?use(g):kids.length===1?use(kids[0]):lock()})(); // the only kid on this device opens without the shapes
 }
 </script><style>#bud{--h:clamp(50px,13vh,104px);position:fixed;left:50%;bottom:var(--low,0px);width:calc(var(--h)*1.75);height:var(--h);margin-left:calc(var(--h)*-.875);pointer-events:none;z-index:3}
 #bud .win{position:absolute;left:0;right:0;top:0;bottom:0;overflow:hidden;display:grid;grid-template-rows:100%;place-items:end center}

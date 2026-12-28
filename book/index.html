@@ -25,8 +25,8 @@ input[type=time]{font-family:inherit;font-weight:800;font-size:22px;line-height:
 @media(max-height:600px){main:has(ol){gap:6px;padding-block:10px}main ol{gap:4px}main li::before{width:26px;height:26px;font-size:14px}li{grid-template-columns:26px 1fr;line-height:1.35}.k{height:25px}main:has(ol) .warn{padding:6px 10px;font-size:14px;line-height:1.35}body{font-size:15px;line-height:1.45}h1{font-size:19px}main button,main a.b{font-size:16px;min-height:44px;padding:7px 10px}main .go{min-height:46px;font-size:16px}.got span{width:38px;height:38px}.got svg{width:26px;height:26px}}
 
 /* A kid's own sticker book (Brian, Dec 28: "a collector book of stickers where they sit and aren't moved ... look through your collection and what you got them for") */
-header{--w:1200px}main{--bar:154px;max-width:1240px;align-self:start;gap:10px;padding:12px 12px 14px}
-#mb{flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 2px 0 #1d4475}#mb svg{width:26px;fill:none;stroke:#fff;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}
+header{--w:1200px}main{--bar:98px;max-width:1240px;align-self:start;gap:10px;padding:12px 12px 14px}
+.trio{margin-left:auto}
 .trio{display:flex;gap:7px;border:1.5px solid var(--ink);border-radius:99px;padding:6px 12px}.trio svg{width:18px;height:18px;fill:var(--blue)}
 .book{--pw:min(100vw - 56px,(calc(var(--vh,1svh)*100) - var(--bar))/1.3);--ph:min(calc(var(--vh,1svh)*100) - var(--bar),var(--pw)*1.55);position:relative;width:var(--pw);height:var(--ph);margin:0 auto 6px;perspective:2400px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .book.two{--pw:min((min(100vw,1240px) - 64px)/2,(calc(var(--vh,1svh)*100) - var(--bar))/.98);--ph:calc(var(--pw)*.98);width:calc(var(--pw)*2)}
@@ -52,11 +52,11 @@ main .cell{flex:0 0 calc((100% - (var(--n) - 1)*2%)/var(--n));background:#f4f8fb
 .card{position:fixed;inset:0;z-index:9;background:rgba(30,39,46,.55);display:grid;place-items:center;padding:18px;animation:cin .2s}@keyframes cin{from{opacity:0}}
 .big{background:#fff;border-radius:26px;width:min(100%,360px);max-height:100%;padding:18px;display:grid;gap:8px;justify-items:center;text-align:center;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{transform:scale(.7)}}.big .foil,.big .pic{position:relative;width:100%;height:min(46vh,280px)}.big .pic img{width:100%;height:100%;object-fit:contain}.big.no .pic img{filter:brightness(0);opacity:.16}
 .big b{font-size:24px;line-height:1.3}.big p{font-size:18px;font-weight:800}.big small{font-size:16px}.big .go,.big .mk{width:100%}
-@media(max-height:560px) and (orientation:landscape){main{--bar:138px;gap:6px;padding:8px 10px}main .tabs button{min-height:40px}.big{width:min(100%,560px);grid-template-columns:1fr 1fr;align-items:center}.big .pic{grid-row:1/span 4;height:min(70vh,260px)}}
+@media(max-height:560px) and (orientation:landscape){main{--bar:92px;gap:6px;padding:8px 10px}main .tabs button{min-height:40px}.big{width:min(100%,560px);grid-template-columns:1fr 1fr;align-items:center}.big .pic{grid-row:1/span 4;height:min(70vh,260px)}}
 @media(prefers-reduced-motion:reduce){.st.foil::after,.big .foil::after,.big,.card{animation:none}}
 </style></head><body>
-<header><button id="up" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img src="/logo-vertical.png" alt="ABC Garden"><button id="mb" type="button" aria-label="Upgrade machine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.500L12 5.500l6 6"/></svg></button><span class="trio" id="who"></span></header>
-<main><div class="book" id="b"></div><div class="tabs" id="t"></div></main><svg id="scene" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/></svg>
+<header><button id="up" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img src="/logo-vertical.png" alt="ABC Garden"><span class="trio" id="who"></span></header>
+<main><div class="book" id="b"></div></main><svg id="scene" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/></svg>
 <script src="/prizes.js"></script><script src="/flip.js"></script><script src="/goals.js"></script><script>const Garden=(()=>{
 const I="#1e272e",R="#dc302b",Y="#ffbe00",B="#2b5f9c",G1="#1f9e45",G2="#5dba5b",W="#fff",BR="#a5673a",BD="#7a4a28",S=`stroke="${I}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
 const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S}/>`,r=(x,y,w,h,f,k=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${k}" fill="${f}" ${S}/>`,p=(d,f="none")=>`<path d="${d}" fill="${f}" ${S}/>`;
@@ -162,7 +162,7 @@ const demo=()=>{const G={...Garden.blank(),n:21,seen:21,vis:PALS.slice(0,12),sp:
 const G=DEMO?demo():me&&/^[a-z ]{1,20}$/.test(me.c)?{...Garden.blank(),...get(`${me.a==="fun"?"fun":"step"}-garden-${me.c.replace(" ","_")}`,{})}:null;
 $("up").onclick=()=>DEMO||!me?location.href=DEMO?"/tester/":"/":history.length>1?history.back():location.href="/"+me.a+"/";
 if(!G)location.replace("/");else{
-$("mb").onclick=()=>location.href="/machine/"+(DEMO?"?demo":"");
+$("up").hidden=!DEMO;Prize.nav("book",me.a,me.c,{demo:DEMO,again:()=>F.go(1)});
 if(me.c&&PASS[me.c])$("who").innerHTML=PASS[me.c].map(s=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SHAPES[s]}</svg>`).join("");else $("who").hidden=true;
 Themes.set(me.a,DEMO?"teacher":me.c);const L=G.log||{},SPX=Prize.list(G).filter(z=>z.s);
 const date=d=>new Date(d+"T00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
@@ -191,9 +191,7 @@ function make(k){const g=PG[k],e=document.createElement("div");e.className="pg"+
 const say=t=>{if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=window._u=new SpeechSynthesisUtterance(t);u.lang="en-US";const v=abcVoice();if(v)u.voice=v;u.rate=abcVoice.rate;speechSynthesis.speak(u)};
 function card(x){const d=document.createElement("div");d.className="card";d.setAttribute("role","dialog");d.innerHTML=`<div class="big${x.got?"":" no"}"><span class="pic${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt=""></span><b>${x.got?cap(x.t):"Not yet!"}</b><p>${x.got?x.why:x.how}</p>${tr(x)?dots(tr(x)):""}${x.next&&TK[x.kind]?`<p>${more(TK[x.kind])}</p>`:""}${x.got&&x.day?`<small>${x.day}</small>`:""}<button class="go" type="button">OK</button>${x.up?`<button class="mk" type="button">Make it shiny</button>`:""}</div>`;if(x.up)d.querySelector(".mk").onclick=()=>location.href=DEMO?"/machine/?demo":"/machine/?k="+x.up;
  const off=()=>{d.remove();removeEventListener("keydown",key);"speechSynthesis"in window&&speechSynthesis.cancel()},key=e=>e.key==="Escape"&&off();d.onclick=e=>{if(e.target===d||e.target.closest(".go"))off()};addEventListener("keydown",key);document.querySelector("main").append(d);say(x.got?`${cap(x.t)}! ${x.why}`:`Not yet! ${x.how} ${x.next&&TK[x.kind]?more(TK[x.kind]):""}`)}
-const TABS=[...new Set(PG.map(p=>p.tab))];$("t").innerHTML=TABS.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join("");
-const F=Flip($("b"),{count:PG.length,page:make,moved:(p,r)=>{const t=PG[r<PG.length?r:p].tab;$("t").querySelectorAll("button").forEach(e=>e.classList.toggle("on",e.dataset.t===t))},tap:t=>{const c=t.closest("[data-c]");if(!c)return false;const [a,i]=c.dataset.c.split(".");card(PG[a].L[i]);return true}});
-$("t").querySelectorAll("button").forEach(e=>e.onclick=()=>F.go(Math.max(1,PG.findIndex(p=>p.tab===e.dataset.t))));
+const F=Flip($("b"),{count:PG.length,page:make,moved:()=>{},tap:t=>{const c=t.closest("[data-c]");if(!c)return false;const [a,i]=c.dataset.c.split(".");card(PG[a].L[i]);return true}});
 $("b").addEventListener("keydown",e=>{const c=e.key==="Enter"&&e.target.closest("[data-c]");if(c){const [a,i]=c.dataset.c.split(".");card(PG[a].L[i])}});
 PG.forEach(p=>(p.L||[]).forEach(x=>{new Image().src=x.u}));
 if(!DEMO&&me)Goals(me.a,me.c,G).then(o=>{Object.assign(TK,{g:o.g,u:o.u,c:o.c});F.fresh()});
