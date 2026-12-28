@@ -25,4 +25,4 @@ window.Flip=(b,o)=>{
   if(e.type!=="pointerup"||o.tap&&o.tap(s.target))return;const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x<.1)turn(-1);else if(x>.9||!view)turn(1)};
  q(".nav.l").onclick=()=>turn(-1);q(".nav.r").onclick=()=>turn(1);
  const shape=()=>{if(turning)return;const p=cur(),t=innerWidth>innerHeight&&innerWidth>=560;two=t;view=viewOf(p);b.classList.toggle("two",two);lay()};addEventListener("resize",shape);shape();
- return {go:p=>to(viewOf(p)),turn,page:cur,busy:()=>turning||!!leaf}};
+ return {go:p=>to(viewOf(p)),turn,page:cur,busy:()=>turning||!!leaf,fresh:()=>{P.length=0;if(!turning&&!leaf)lay()}}};

@@ -6,7 +6,7 @@ window.abcSync=(()=>{
  const D=/^20\d\d-\d\d-\d\d$/,int=x=>Number.isInteger(x)&&x>=0&&x<=400,today=()=>new Date(Date.now()+324e5).toISOString().slice(0,10),us=c=>c.replace(" ","_");
  const garden=(a,c)=>a==="fun"?`fun-garden-${us(c)}`:`step-garden-${us(c)}`;
  function send(app,code,unit,day){
-  if(!ON)return;const G=get(garden(app,code),{}),b={app,code,g:G.n||0,vis:G.vis||[],log:G.log||{},sp:Object.fromEntries(Object.entries(G.sp||{}).map(([k,x])=>[k,x.p]))}; // sp = special things
+  if(!ON)return;const G=get(garden(app,code),{}),b={app,code,g:G.n||0,vis:G.vis||[],log:G.log||{},sh:G.sh||[],up:G.up,sp:Object.fromEntries(Object.entries(G.sp||{}).map(([k,x])=>[k,x.p]))}; // sp = special things
   if(app==="step"){b.unit=unit;b.st=get(`step-${unit}-${us(code)}`,{})}else b.done=get(`fun-done-${us(code)}`,{});
   b.day=day||(app==="step"?b.st.last:Object.values(b.done).sort().pop());
   if(b.g&&D.test(b.day||""))fetch(API+"/app/done",{method:"POST",body:JSON.stringify(b),keepalive:true}).catch(()=>{}) // offline: load() sends it the next time
@@ -28,9 +28,12 @@ window.abcSync=(()=>{
   if(app==="step"){for(const u in r.u||{}){const x=r.u[u];if(!/^u\d{1,2}$/.test(u)||!int(x.n))continue;put(`step-${u}-${us(code)}`,{n:x.n,last:D.test(x.last)?x.last:"",pick:/^[a-z]{1,8}$/.test(x.pick)?x.pick:"",pickDay:D.test(x.pickDay)?x.pickDay:"",...(x.fin?{fin:1}:{})})}}
   else{const d=get(`fun-done-${us(code)}`,{});for(const k in r.done||{})if(/^u\d{1,2}w\d{1,2}d\d$/.test(k)&&D.test(r.done[k]))d[k]=d[k]||r.done[k];put(`fun-done-${us(code)}`,d)}
   const sp={...G.sp},log={...Object.fromEntries(Object.entries(r.log||{}).filter(([k,v])=>LK.test(k)&&LOG.test(v))),...G.log},P=/^(g20\d\d-\d\d-\d\d|[uce]\d\d)$/;for(const k in r.sp||{})if(P.test(k)&&int(r.sp[k])&&r.sp[k]<6&&!sp[k])sp[k]={p:r.sp[k],s:1};
+  // shiny stickers and the bar of the upgrade machine
+  const sh=[...new Set([...(G.sh||[]),...(Array.isArray(r.sh)?r.sh:[]).filter(k=>/^(i\d{1,3}|e\d\d)$/.test(k))])];for(const k of sh)if(sp[k]){sp[k]={...sp[k],up:1};delete sp[k].r}
+  const x=r.up||{},up=int(x.n)&&x.n<6&&int(x.c)&&x.c>(G.up&&G.up.c||0)?{n:x.n,m:int(x.m)&&x.m<6?x.m:0,c:x.c,d:D.test(x.d)?x.d:"",k:/^(i\d{1,3}|e\d\d)$/.test(x.k)?x.k:""}:G.up;
   const mon=(d=>{d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)})(new Date(today())),wk=[mon,(Array.isArray(r.days)?r.days:[]).filter(d=>D.test(d)&&d>=mon).length];
   const vis=[...new Set([...(G.vis||[]),...(Array.isArray(r.vis)?r.vis:[]).filter(x=>/^[a-z ]{1,20}$/.test(x))])];
-  put(garden(app,code),{seen:0,vis:[],pos:{},bush:"",done:[],hard:[],...G,n:s,seen:s,vis,sp,log,...(app==="step"?{wk}:{})});return true
+  put(garden(app,code),{seen:0,vis:[],pos:{},bush:"",done:[],hard:[],...G,n:s,seen:s,vis,sp,log,sh,...(up?{up}:{}),...(app==="step"?{wk}:{})});return true
  }
- return {done:(app,code,unit)=>send(app,code,unit,today()),pull}
+ return {done:(app,code,unit)=>send(app,code,unit,today()),save:(app,code,unit)=>send(app,code,(unit||"").replace(app,"")),pull}
 })();

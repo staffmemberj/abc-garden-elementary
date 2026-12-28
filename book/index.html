@@ -26,6 +26,7 @@ input[type=time]{font-family:inherit;font-weight:800;font-size:22px;line-height:
 
 /* A kid's own sticker book (Brian, Dec 28: "a collector book of stickers where they sit and aren't moved ... look through your collection and what you got them for") */
 header{--w:1200px}main{--bar:154px;max-width:1240px;align-self:start;gap:10px;padding:12px 12px 14px}
+#mb{flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 2px 0 #1d4475}#mb svg{width:26px;fill:none;stroke:#fff;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}
 .trio{display:flex;gap:7px;border:1.5px solid var(--ink);border-radius:99px;padding:6px 12px}.trio svg{width:18px;height:18px;fill:var(--blue)}
 .book{--pw:min(100vw - 56px,(calc(var(--vh,1svh)*100) - var(--bar))/1.3);--ph:min(calc(var(--vh,1svh)*100) - var(--bar),var(--pw)*1.55);position:relative;width:var(--pw);height:var(--ph);margin:0 auto 6px;perspective:2400px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .book.two{--pw:min((min(100vw,1240px) - 64px)/2,(calc(var(--vh,1svh)*100) - var(--bar))/.98);--ph:calc(var(--pw)*.98);width:calc(var(--pw)*2)}
@@ -42,18 +43,21 @@ header{--w:1200px}main{--bar:154px;max-width:1240px;align-self:start;gap:10px;pa
 .gr{flex:1;min-height:0;display:flex;flex-direction:column;gap:2%}.rw{flex:1;min-height:0;display:flex;justify-content:center;gap:2%}
 main .cell{flex:0 0 calc((100% - (var(--n) - 1)*2%)/var(--n));background:#f4f8fb;border-radius:14px;padding:6%;min-height:0;display:block;position:relative;height:100%}
 .st{position:absolute;inset:6%}.st img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}.no .st img{filter:brightness(0);opacity:.13}
+/* trackers: circles for a few steps, a bar for many */
+.tk{display:flex;gap:5px;justify-content:center;align-items:center;font-weight:800;font-size:13px;line-height:1.2}.tk i{width:11px;height:11px;border-radius:50%;border:2px solid var(--blue);background:#fff}.tk i.on{background:var(--blue)}.tk u{flex:1;height:11px;border-radius:9px;border:2px solid var(--blue);background:linear-gradient(var(--blue) 0 0) 0/var(--w) 100% no-repeat #fff}
+.cell .tk{position:absolute;left:7%;right:7%;bottom:5%;z-index:1}.cell.next .st{bottom:22%}main .cell.next{box-shadow:inset 0 0 0 3px var(--blue)}.big .tk{width:100%;font-size:18px;gap:10px;margin:2px 0}.big .tk i{width:26px;height:26px;border-width:3px}.big .tk u{height:20px;border-width:3px}
 .x{position:absolute;right:4px;bottom:4px;background:var(--blue);color:#fff;border-radius:99px;font-size:13px;line-height:1.5;padding:0 8px;z-index:1}
 .st.foil::after,.big .foil::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,220,250,.75) 45%,#fff 50%,rgba(200,240,255,.75) 55%,transparent 62%) 130% 0/250% 100% no-repeat;-webkit-mask:var(--u) center/contain no-repeat;mask:var(--u) center/contain no-repeat;animation:shine 4.5s ease-in-out infinite;pointer-events:none}@keyframes shine{0%,50%{background-position:130% 0}100%{background-position:-60% 0}}.turning .foil::after{animation-play-state:paused}
 .tabs{display:flex;gap:7px;justify-content:center}main .tabs button{flex:1 1 0;max-width:150px;padding:4px 2px;font-size:15px;min-height:44px;border-radius:14px}main .tabs .on{background:var(--blue);color:#fff}
 .card{position:fixed;inset:0;z-index:9;background:rgba(30,39,46,.55);display:grid;place-items:center;padding:18px;animation:cin .2s}@keyframes cin{from{opacity:0}}
 .big{background:#fff;border-radius:26px;width:min(100%,360px);max-height:100%;padding:18px;display:grid;gap:8px;justify-items:center;text-align:center;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{transform:scale(.7)}}.big .foil,.big .pic{position:relative;width:100%;height:min(46vh,280px)}.big .pic img{width:100%;height:100%;object-fit:contain}.big.no .pic img{filter:brightness(0);opacity:.16}
-.big b{font-size:24px;line-height:1.3}.big p{font-size:18px;font-weight:800}.big small{font-size:16px}.big .go{width:100%}
+.big b{font-size:24px;line-height:1.3}.big p{font-size:18px;font-weight:800}.big small{font-size:16px}.big .go,.big .mk{width:100%}
 @media(max-height:560px) and (orientation:landscape){main{--bar:138px;gap:6px;padding:8px 10px}main .tabs button{min-height:40px}.big{width:min(100%,560px);grid-template-columns:1fr 1fr;align-items:center}.big .pic{grid-row:1/span 4;height:min(70vh,260px)}}
 @media(prefers-reduced-motion:reduce){.st.foil::after,.big .foil::after,.big,.card{animation:none}}
 </style></head><body>
-<header><button id="up" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img src="/logo-vertical.png" alt="ABC Garden"><span class="trio" id="who"></span></header>
+<header><button id="up" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img src="/logo-vertical.png" alt="ABC Garden"><button id="mb" type="button" aria-label="Upgrade machine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11.500L12 5.500l6 6"/></svg></button><span class="trio" id="who"></span></header>
 <main><div class="book" id="b"></div><div class="tabs" id="t"></div></main><svg id="scene" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#dcedd0" d="M0 62Q90 14 200 46T400 34V120H0z"/><path fill="#c9e3b9" d="M0 92Q120 54 240 82T400 72V120H0z"/></svg>
-<script src="/prizes.js"></script><script src="/flip.js"></script><script>const Garden=(()=>{
+<script src="/prizes.js"></script><script src="/flip.js"></script><script src="/goals.js"></script><script>const Garden=(()=>{
 const I="#1e272e",R="#dc302b",Y="#ffbe00",B="#2b5f9c",G1="#1f9e45",G2="#5dba5b",W="#fff",BR="#a5673a",BD="#7a4a28",S=`stroke="${I}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`;
 const c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S}/>`,r=(x,y,w,h,f,k=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${k}" fill="${f}" ${S}/>`,p=(d,f="none")=>`<path d="${d}" fill="${f}" ${S}/>`;
 const PLACES=[
@@ -99,7 +103,7 @@ const tear=(box,s,L,foil)=>{wake();tada(s);const b=document.createElement("div")
 const count=(G,pl)=>{const k=pl*8,n=Math.max(0,Math.min(8,G.seen-k));return `${PLACES[pl].name}: ${n} / 8`};
 const at=(G,k,d)=>G.pos[k]||d;
 function scene(G,o,pl,next){const L=[];
- things(G,pl).forEach(i=>{const [t,x,y,d]=item(i),q=at(G,"i"+i,[x,y]);L.push([item(i)[4]?-1:q[1],`<g data-k="i${i}" data-t="${t}" transform="translate(${q})"><g class="in">${d}</g></g>`])});
+ things(G,pl).forEach(i=>{const [t,x,y,d]=item(i),q=at(G,"i"+i,[x,y]);L.push([item(i)[4]?-1:q[1],`<g data-k="i${i}" data-t="${t}" transform="translate(${q})"><g class="in">${G.sh&&G.sh.includes("i"+i)?d.replace(/\.webp/g,"-s.webp"):d}</g></g>`])});
  G.vis.forEach((a,j)=>{if(Math.min(PLACES.length-1,j/8|0)!==pl||!o.animals[a])return;const q=at(G,"v"+j,VIS[j%8]);L.push([q[1],`<g data-k="v${j}" data-t="${/^[aeiou]/.test(a)?"an":"a"} ${a}" transform="translate(${q})"><g class="in">${im("a-"+a,48,46)}</g></g>`])});
  Prize.list(G).forEach(z=>{if(z.p!==pl||!z.s)return;const q=at(G,z.k,[170,300]);L.push([q[1],`<g data-k="${z.k}" data-t="${z.t}" transform="translate(${q})"><g class="in gsp">${Prize.img(z)}</g></g>`])});
  if(o.me&&pl===placeOf(Math.max(0,G.seen-1))){const q=at(G,"me"+pl,ME);L.push([q[1],`<g data-k="me${pl}" data-t="${o.me.name}" transform="translate(${q})"><g class="in"><image href="${o.me.img}" x="-34" y="-62" width="68" height="64" preserveAspectRatio="xMidYMax meet"/></g></g>`])}
@@ -155,32 +159,38 @@ const demo=()=>{const G={...Garden.blank(),n:21,seen:21,vis:PALS.slice(0,12),sp:
 const G=DEMO?demo():me&&/^[a-z ]{1,20}$/.test(me.c)?{...Garden.blank(),...get(`${me.a==="fun"?"fun":"step"}-garden-${me.c.replace(" ","_")}`,{})}:null;
 $("up").onclick=()=>DEMO||!me?location.href=DEMO?"/tester/":"/":history.length>1?history.back():location.href="/"+me.a+"/";
 if(!G)location.replace("/");else{
+$("mb").onclick=()=>location.href="/machine/"+(DEMO?"?demo":"");
 if(me.c&&PASS[me.c])$("who").innerHTML=PASS[me.c].map(s=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SHAPES[s]}</svg>`).join("");else $("who").hidden=true;
 const L=G.log||{},SPX=Prize.list(G).filter(z=>z.s),pic=i=>/href="([^"]+)"/.exec(Garden.ITEMS[i][3])[1];
 const date=d=>new Date(d+"T00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
 // "2027-01-08u8w1d2" -> what it was for, and when
 const read=k=>{const m=/^(\d{4}-\d\d-\d\d)(?:u(\d+)(?:w(\d+))?d(\d+))?/.exec(L[k]||"");return m?{day:date(m[1]),src:m[2]?`Unit ${m[2]}, ${m[3]?`Week ${m[3]}, `:""}Day ${m[4]}`:""}:{day:"",src:""}};
+const TK=DEMO?{g:{n:3,of:4},u:{n:5,of:12},c:{n:13,of:20}}:{}; // the next special sticker of each kind: how far
+const dots=t=>`<span class="tk" role="img" aria-label="${t.n} of ${t.of}">${t.of<5?Array.from({length:t.of},(_,i)=>`<i class="${i<t.n?"on":""}"></i>`).join(""):`<u style="--w:${100*t.n/t.of}%"></u>${t.n} / ${t.of}`}</span>`;
+const more=t=>t.got?"Come back next week!":t.late?"Try again next week!":`${t.of-t.n} more ${t.of-t.n===1?"day":"days"}!`;
 // one place in the book: {t name, u picture, m shine, got, why, day, how = how to get it}
-const daily=i=>{const got=i<G.seen,r=read("i"+i);return {t:Garden.ITEMS[i][0],u:pic(i),got,why:r.src?`You finished ${r.src}!`:"You finished a day!",day:r.day,how:"Finish a day. Get a sticker!"}};
-const special=(t,how)=>Prize.ART[t].map((_,j)=>{const a=Prize.art(t,j),mine=SPX.filter(z=>z.type===t&&z.i%Prize.ART[t].length===j),z=mine[0];return {t:a.t,u:a.src,m:a.m,got:mine.length,why:z?t==="u"?`You finished Unit ${+z.k.slice(1)}!`:Prize.why(z):"",day:z?read(z.k).day:"",how}});
+const SH=G.sh||[],daily=i=>{const got=i<G.seen,r=read("i"+i),s=got&&SH.includes("i"+i),u=s?pic(i).replace(".webp","-s.webp"):pic(i);return {t:Garden.ITEMS[i][0],u,...(s?{m:u}:{}),up:got&&!s?"i"+i:"",got,why:r.src?`You finished ${r.src}!`:"You finished a day!",day:r.day,how:"Finish a day. Get a sticker!"}};
+const special=(t,how)=>Prize.ART[t].map((_,j)=>{const a=Prize.art(t,j),mine=SPX.filter(z=>z.type===t&&z.i%Prize.ART[t].length===j),z=mine[0];return {t:a.t,u:a.src,m:a.m,got:mine.length,why:z?t==="u"?`You finished Unit ${+z.k.slice(1)}!`:Prize.why(z):"",day:z?read(z.k).day:"",how,kind:t}}).map((x,j,A)=>{const nx=A.findIndex(y=>!y.got);return x.got?x:j===nx?{...x,next:1}:{...x,how:`First, get ${A[nx].t}!`}});
 const pal=a=>{const r=read("v"+a),got=G.vis.includes(a);return {t:an(a),u:`/stickers/a-${a.replace(/ /g,"-")}.webp`,got,why:r.src?`It was hiding in ${r.src}!`:"You found it!",day:r.day,how:"It is hiding. Finish a day!"}};
 const cut=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n)),PG=[{tab:"Garden",cover:1}];
 Garden.PLACES.forEach((p,k)=>PG.push({tab:"Garden",h:p.name,L:[...Array(8).keys()].map(i=>daily(k*8+i))}));
 PG.push({tab:"Shiny",h:"Golden animals",L:special("g","Do every day this week!")},{tab:"Shiny",h:"Finished units",L:special("u","Finish a unit!")},{tab:"Shiny",h:"Our class",L:special("c",`${Prize.GOAL} days together. Get a sticker!`)});
 cut(PALS,8).forEach((a,i)=>PG.push({tab:"Animals",h:"Hiding animals",L:a.map(pal)}));
-const EV=Prize.EVENTS.map((e,j)=>({e,z:SPX.find(z=>z.type==="e"&&z.i===j)})).filter(x=>x.z).map(({e,z})=>({t:e.name,u:z.src,m:z.m,got:1,why:Prize.why(z),day:date(e.day)}));
+const EV=Prize.EVENTS.map((e,j)=>({e,z:SPX.find(z=>z.type==="e"&&z.i===j)})).filter(x=>x.z).map(({e,z})=>({t:e.name,u:z.src,m:z.m,got:1,why:Prize.why(z),day:date(e.day),up:z.r?z.k:""}));
 cut(EV,8).forEach(a=>PG.push({tab:"Events",h:"Events",L:a})); // only events this kid came to: no empty places for the others
 const grid=n=>n>6?[3,[3,3,n-6]]:n>4?[3,[3,n-3]]:n>2?[2,[2,n-2]]:[n>1?2:1.4,[n]]; // [how wide, how many in each row]
+const tr=x=>x.next&&TK[x.kind]&&!TK[x.kind].got?TK[x.kind]:null;
 function make(k){const g=PG[k],e=document.createElement("div");e.className="pg"+(g.cover?" cover":"");if(g.cover){e.innerHTML='<img src="/logo-vertical.png" alt="ABC Garden"><p>My sticker book</p>';return e}
- const n=g.L.length,has=g.L.filter(x=>x.got).length,[r,rows]=grid(n);let i=0;const cells=rows.map(c=>`<div class="rw">`+Array.from({length:c},(_,j)=>{const x=g.L[i++];return `<button class="cell${x.got?"":" no"}" data-c="${k}.${i-1}" aria-label="${x.got?x.t:"Not yet"}"><span class="st${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt="" draggable="false"></span>${x.got>1?`<span class="x">×${x.got}</span>`:""}</button>`}).join("")+"</div>").join("");
+ const n=g.L.length,has=g.L.filter(x=>x.got).length,[r,rows]=grid(n);let i=0;const cells=rows.map(c=>`<div class="rw">`+Array.from({length:c},(_,j)=>{const x=g.L[i++];return `<button class="cell${x.got?"":" no"}${tr(x)?" next":""}" data-c="${k}.${i-1}" aria-label="${x.got?x.t:"Not yet"}"><span class="st${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt="" draggable="false"></span>${tr(x)?dots(tr(x)):""}${x.got>1?`<span class="x">×${x.got}</span>`:""}</button>`}).join("")+"</div>").join("");
  e.innerHTML=`<h2>${g.h}</h2><div class="gr" style="--n:${r}">${cells}</div><p class="c">${g.tab==="Events"?`${has} ${has===1?"sticker":"stickers"}`:`${has} / ${n}`}</p>`;return e}
 const say=t=>{if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=window._u=new SpeechSynthesisUtterance(t);u.lang="en-US";const v=speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang));if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)};
-function card(x){const d=document.createElement("div");d.className="card";d.setAttribute("role","dialog");d.innerHTML=`<div class="big${x.got?"":" no"}"><span class="pic${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt=""></span><b>${x.got?cap(x.t):"Not yet!"}</b><p>${x.got?x.why:x.how}</p>${x.got&&x.day?`<small>${x.day}</small>`:""}<button class="go" type="button">OK</button></div>`;
- const off=()=>{d.remove();removeEventListener("keydown",key);"speechSynthesis"in window&&speechSynthesis.cancel()},key=e=>e.key==="Escape"&&off();d.onclick=e=>{if(e.target===d||e.target.closest(".go"))off()};addEventListener("keydown",key);document.querySelector("main").append(d);say(x.got?`${cap(x.t)}! ${x.why}`:`Not yet! ${x.how}`)}
+function card(x){const d=document.createElement("div");d.className="card";d.setAttribute("role","dialog");d.innerHTML=`<div class="big${x.got?"":" no"}"><span class="pic${x.got&&x.m?" foil":""}"${x.m?` style="--u:url('${x.m}')"`:""}><img src="${x.u}" alt=""></span><b>${x.got?cap(x.t):"Not yet!"}</b><p>${x.got?x.why:x.how}</p>${tr(x)?dots(tr(x)):""}${x.next&&TK[x.kind]?`<p>${more(TK[x.kind])}</p>`:""}${x.got&&x.day?`<small>${x.day}</small>`:""}<button class="go" type="button">OK</button>${x.up?`<button class="mk" type="button">Make it shiny</button>`:""}</div>`;if(x.up)d.querySelector(".mk").onclick=()=>location.href=DEMO?"/machine/?demo":"/machine/?k="+x.up;
+ const off=()=>{d.remove();removeEventListener("keydown",key);"speechSynthesis"in window&&speechSynthesis.cancel()},key=e=>e.key==="Escape"&&off();d.onclick=e=>{if(e.target===d||e.target.closest(".go"))off()};addEventListener("keydown",key);document.querySelector("main").append(d);say(x.got?`${cap(x.t)}! ${x.why}`:`Not yet! ${x.how} ${x.next&&TK[x.kind]?more(TK[x.kind]):""}`)}
 const TABS=[...new Set(PG.map(p=>p.tab))];$("t").innerHTML=TABS.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join("");
 const F=Flip($("b"),{count:PG.length,page:make,moved:(p,r)=>{const t=PG[r<PG.length?r:p].tab;$("t").querySelectorAll("button").forEach(e=>e.classList.toggle("on",e.dataset.t===t))},tap:t=>{const c=t.closest("[data-c]");if(!c)return false;const [a,i]=c.dataset.c.split(".");card(PG[a].L[i]);return true}});
 $("t").querySelectorAll("button").forEach(e=>e.onclick=()=>F.go(Math.max(1,PG.findIndex(p=>p.tab===e.dataset.t))));
 $("b").addEventListener("keydown",e=>{const c=e.key==="Enter"&&e.target.closest("[data-c]");if(c){const [a,i]=c.dataset.c.split(".");card(PG[a].L[i])}});
 PG.forEach(p=>(p.L||[]).forEach(x=>{new Image().src=x.u}));
+if(!DEMO&&me)Goals(me.a,me.c,G).then(o=>{Object.assign(TK,{g:o.g,u:o.u,c:o.c});F.fresh()});
 if(!Q.has("p"))setTimeout(()=>{if(!F.busy()&&!F.page()&&!document.querySelector(".card"))F.go(1)},900);else F.go(+Q.get("p"))} // it opens by itself
 }</script></body></html>

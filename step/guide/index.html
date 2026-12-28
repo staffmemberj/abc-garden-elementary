@@ -193,7 +193,7 @@ const tear=(box,s,L,foil)=>{wake();tada(s);const b=document.createElement("div")
 const count=(G,pl)=>{const k=pl*8,n=Math.max(0,Math.min(8,G.seen-k));return `${PLACES[pl].name}: ${n} / 8`};
 const at=(G,k,d)=>G.pos[k]||d;
 function scene(G,o,pl,next){const L=[];
- things(G,pl).forEach(i=>{const [t,x,y,d]=item(i),q=at(G,"i"+i,[x,y]);L.push([item(i)[4]?-1:q[1],`<g data-k="i${i}" data-t="${t}" transform="translate(${q})"><g class="in">${d}</g></g>`])});
+ things(G,pl).forEach(i=>{const [t,x,y,d]=item(i),q=at(G,"i"+i,[x,y]);L.push([item(i)[4]?-1:q[1],`<g data-k="i${i}" data-t="${t}" transform="translate(${q})"><g class="in">${G.sh&&G.sh.includes("i"+i)?d.replace(/\.webp/g,"-s.webp"):d}</g></g>`])});
  G.vis.forEach((a,j)=>{if(Math.min(PLACES.length-1,j/8|0)!==pl||!o.animals[a])return;const q=at(G,"v"+j,VIS[j%8]);L.push([q[1],`<g data-k="v${j}" data-t="${/^[aeiou]/.test(a)?"an":"a"} ${a}" transform="translate(${q})"><g class="in">${im("a-"+a,48,46)}</g></g>`])});
  if(o.me&&pl===placeOf(Math.max(0,G.seen-1))){const q=at(G,"me"+pl,ME);L.push([q[1],`<g data-k="me${pl}" data-t="${o.me.name}" transform="translate(${q})"><g class="in"><image href="${o.me.img}" x="-34" y="-62" width="68" height="64" preserveAspectRatio="xMidYMax meet"/></g></g>`])}
  let ghost="";if(next)for(let i=G.seen;i<ITEMS.length;i++)if(placeOf(i)===pl){const [,x,y,d]=ITEMS[i];ghost+=`<g class="ghost" transform="translate(${x} ${y})"><g filter="url(#shade${pl})" opacity="${pl===5?.22:.17}">${d}</g></g>`}
