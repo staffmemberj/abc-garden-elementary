@@ -600,12 +600,12 @@ document.querySelectorAll('.mic').forEach(mic=>{
       if(!buf.getChannelData(0).some(a=>Math.abs(a)>.0002)) throw Error('dead microphone');
       const v = listenFor(buf);
       if(!v.heard){ msg('声が 聞こえませんでした。もう一度、大きな 声で。'); return; }
-      fails = 0; spokenNow(s);
+      fails = 0;
       await settle(); if(me!==run) return; msg('🔊 Teacher'); await playModel(s.say); if(me!==run) return;
       await wait(350); msg('🔊 You'); await playBuf(buf, v.from, v.gain); if(me!==run) return;
-      tries++; card.querySelectorAll('.tries i').forEach((d,i)=>d.classList.toggle('on', i<tries));
+      tries++; if(tries>=3) spokenNow(s); card.querySelectorAll('.tries i').forEach((d,i)=>d.classList.toggle('on', i<tries));
       if(tries===3) cue(true);
-      msg(tries>=3 ? 'You did it! 👏' : 'Try again!');
+      msg(tries>=3 ? 'You did it!' : tries===2 ? 'One more time!' : 'Good! Say it again.');
     }catch(e){
       noMic(e.name==='NotAllowedError' ? 'マイクが オフです。ブラウザの 設定で マイクを ゆるしてください。' : '録音できませんでした。もう一度 タップしてください。');
     }finally{

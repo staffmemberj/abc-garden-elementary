@@ -502,7 +502,7 @@ function sayCard(){const d=DAY[dw],how=PLAN.S,ASK={echo:"Listen. Say it.",robot:
    if(!buf.getChannelData(0).some(a=>Math.abs(a)>.0002))throw Error("dead microphone");const v=listenFor(buf);if(!v.heard){msg("I can't hear you. Say it louder!");return}
    fails=0;
    msg("");await reopen();if(me!==run)return;$d("wd").classList.remove("hide");msg("Listen: teacher");await model(700);if(me!==run)return;await wait(350);msg("Listen: you");await playBuf(buf,v.from,v.gain);if(me!==run)return;
-   tries++;m.querySelectorAll(".tries i").forEach((d,i)=>d.classList.toggle("on",i<tries));msg(tries>2?"You did it!":"Try again, or tap Next.");open()
+   tries++;m.querySelectorAll(".tries i").forEach((d,i)=>d.classList.toggle("on",i<tries));msg(tries>=3?"You did it!":tries===2?"One more time!":"Good! Say it again.");if(tries>=3)open()
   }catch(e){if(me===run){if(++fails<2)msg("The microphone is off. Ask a grown-up.");else{msg("No microphone here. Say it 3 times out loud.");$d("wd").classList.remove("hide");open()}}}
   finally{if(stream)stream.getTracks().forEach(t=>t.stop());session("playback");if(me===run){mic.classList.remove("rec");lock(false)}}};
  if(how!=="hide")model(0)}
