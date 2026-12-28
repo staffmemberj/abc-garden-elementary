@@ -3,7 +3,7 @@
 // Saved with the garden: G.sp = {id: {p: place, s: 1 when opened}}. ids: g2027-01-11 (that week), u05 (unit), c01 (class goal 1). Nothing is ever taken away.
 window.Prize=(()=>{
  const GOAL=20; // finished days of the whole class together. About 60% of 8 kids x 4 open days a week. The count never goes back.
- const EVENTS=[{id:"e01",name:"Board Game Day",day:"2027-01-30",t:"a Board Game sticker",f:"boardgame",w:112,h:102}];
+ const EVENTS=[{id:"e01",name:"Board Game Day",day:"2027-01-30",t:"a Board Game sticker",f:"boardgame",w:112,h:100}];
  const ART={g:["fox","owl","rabbit","turtle","penguin","hedgehog","squirrel"].map(a=>[`a golden ${a}`,"g-"+a,66,68]),
   u:[["a treehouse","treehouse",104,120],["a castle","castle",108,113],["a carousel","carousel",104,118],["a slide","slide",96,87],["a train","train",124,71]],c:[["a fountain","fountain",106,120],["a Ferris wheel","ferris",106,120],["an ice cream truck","icecream",116,112],["a circus tent","circus",112,118],["a dinosaur","dinosaur",92,118]],
   // Event stickers (Brian, Dec 28: "if kids come to events they can get a sticker"). The place in this list is the number in the id: e01 = the first one. Only add at the end.
