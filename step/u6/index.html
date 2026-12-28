@@ -492,7 +492,7 @@ function listenFor(buf){const x=buf.getChannelData(0),n=Math.round(buf.sampleRat
 function sayCard(){const d=DAY[dw],how=PLAN.S,ASK={echo:"Listen. Say it.",robot:"Talk like a robot!",hide:"What is it? Say it."}[how];
  const model=async ms=>{const me=run;if(how==="robot")for(let i=0;i<d.w.length;i++){const l=await letter(snd(d.w,i));if(me!==run)return;await l.play();await wait(280);if(me!==run)return}await said(d.w,ms)};let fails=0,tries=0; // no skipping (Sumire + Brian, Dec 28, 2026): Next opens only after a voice is heard, or when the microphone failed twice
  m.className="daymode";m.innerHTML=`${dbar()}<h2 class="ask">${ASK}</h2><img class="bigpic" src="${pic(d.w)}" alt=""><p class="word${how==="hide"?" hide":how==="robot"?" robot":""}" id="wd">${d.w}</p>
- <div class="saybox"><button class="say alt" id="h">${EAR} Listen</button><button class="mic" id="mic" aria-label="Record">${skIcon(2)}</button><div class="tries" aria-hidden="true"><i></i><i></i><i></i></div><p class="msg" id="msg" aria-live="polite">${how==="robot"?`Say it: ${[...d.w].join(" - ")}, ${d.w}!`:"Tap the red button. Say the word."}</p></div><button class="main big hide" id="nx">Next</button></div>`;
+ <div class="saybox"><button class="say alt" id="h">${EAR} Listen</button><button class="mic" id="mic" aria-label="Record">${skIcon(2)}</button><div class="tries" aria-hidden="true"><i></i><i></i></div><p class="msg" id="msg" aria-live="polite">${how==="robot"?`Say it: ${[...d.w].join(" - ")}, ${d.w}!`:"Tap the red button. Say the word."}</p></div><button class="main big hide" id="nx">Next</button></div>`;
  const msg=t=>{const e=$d("msg");if(e)e.textContent=t},mic=$d("mic"),lock=v=>{busy=v;mic.disabled=$d("h").disabled=v},open=()=>$d("nx").classList.remove("hide");
  $d("x").onclick=home;$d("h").onclick=()=>{if(!busy){hush();model(0)}};$d("nx").onclick=()=>{(got[d.w]=got[d.w]||{}).Say=true;onward()};
  mic.onclick=async()=>{if(busy)return;hush();const me=run;let stream;lock(true);ctx().resume();
@@ -502,8 +502,8 @@ function sayCard(){const d=DAY[dw],how=PLAN.S,ASK={echo:"Listen. Say it.",robot:
    if(!buf.getChannelData(0).some(a=>Math.abs(a)>.0002))throw Error("dead microphone");const v=listenFor(buf);if(!v.heard){msg("I can't hear you. Say it louder!");return}
    fails=0;
    msg("");await reopen();if(me!==run)return;$d("wd").classList.remove("hide");msg("Listen: teacher");await model(700);if(me!==run)return;await wait(350);msg("Listen: you");await playBuf(buf,v.from,v.gain);if(me!==run)return;
-   tries++;m.querySelectorAll(".tries i").forEach((d,i)=>d.classList.toggle("on",i<tries));msg(tries>=3?"You did it!":tries===2?"One more time!":"Good! Say it again.");if(tries>=3)open()
-  }catch(e){if(me===run){if(++fails<2)msg("The microphone is off. Ask a grown-up.");else{msg("No microphone here. Say it 3 times out loud.");$d("wd").classList.remove("hide");open()}}}
+   tries++;m.querySelectorAll(".tries i").forEach((d,i)=>d.classList.toggle("on",i<tries));msg(tries>=2?"You did it!":tries===1?"One more time!":"Good! Say it again.");if(tries>=2)open()
+  }catch(e){if(me===run){if(++fails<2)msg("The microphone is off. Ask a grown-up.");else{msg("No microphone here. Say it 2 times out loud.");$d("wd").classList.remove("hide");open()}}}
   finally{if(stream)stream.getTracks().forEach(t=>t.stop());session("playback");if(me===run){mic.classList.remove("rec");lock(false)}}};
  if(how!=="hide")model(0)}
 // Write: full = watch, then trace every letter. own = trace without watching first. miss = only the missing letter.

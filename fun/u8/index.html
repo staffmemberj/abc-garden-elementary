@@ -377,7 +377,7 @@ function slideHTML(s, k){
       : `<div class="tiles">${[...s.say].map((c,i)=>`<button data-i="${i}">${c}</button>`).join('')}</div>`}
     <button class="big alt model" style="padding:7px 22px" ${s.type==='connect'?'disabled':''}>🔊 Listen</button>
     <button class="mic" aria-label="Record" ${s.type==='connect'?'disabled':''}>🎤</button>
-    <div class="tries"><i></i><i></i><i></i></div>
+    <div class="tries"><i></i><i></i></div>
     <div class="msg"></div>
     <div class="hint">声は ほぞんも 送信も しません。</div>`;
   return `${tagFor(s,`Day ${s.day} · Results`)}
@@ -584,7 +584,7 @@ document.querySelectorAll('.mic').forEach(mic=>{
     await playModel(SHORT.includes(s.say[i]) && !/^[aeiou]/.test(s.say[i+1]||'') ? '_'+s.say[i] : s.say[i]);   // last letter or before a consonant: no "uh" (cab, dad)
     if(all && me===run){ opened = true; $c('.model').disabled = false; mic.disabled = false; await wait(250); if(me===run) playModel(s.say); }
   });
-  const noMic = t => { if(++fails>1 && mustSay(s)){ spokenNow(s); msg('マイクが つかえません。声に 出して 3回 言ってから、つぎへ。'); } else msg(t); };
+  const noMic = t => { if(++fails>1 && mustSay(s)){ spokenNow(s); msg('マイクが つかえません。声に 出して 2回 言ってから、つぎへ。'); } else msg(t); };
   mic.onclick = async()=>{
     if(busy) return; hush(); const me = run; let stream;
     if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ noMic('この アプリでは 録音できません。Safari か Chrome で ひらいてください。'); return; }
@@ -603,9 +603,9 @@ document.querySelectorAll('.mic').forEach(mic=>{
       fails = 0;
       await settle(); if(me!==run) return; msg('🔊 Teacher'); await playModel(s.say); if(me!==run) return;
       await wait(350); msg('🔊 You'); await playBuf(buf, v.from, v.gain); if(me!==run) return;
-      tries++; if(tries>=3) spokenNow(s); card.querySelectorAll('.tries i').forEach((d,i)=>d.classList.toggle('on', i<tries));
-      if(tries===3) cue(true);
-      msg(tries>=3 ? 'You did it!' : tries===2 ? 'One more time!' : 'Good! Say it again.');
+      tries++; if(tries>=2) spokenNow(s); card.querySelectorAll('.tries i').forEach((d,i)=>d.classList.toggle('on', i<tries));
+      if(tries===2) cue(true);
+      msg(tries>=2 ? 'You did it!' : tries===1 ? 'One more time!' : 'Good! Say it again.');
     }catch(e){
       noMic(e.name==='NotAllowedError' ? 'マイクが オフです。ブラウザの 設定で マイクを ゆるしてください。' : '録音できませんでした。もう一度 タップしてください。');
     }finally{
