@@ -820,7 +820,7 @@ function roundsDay(k){PLAN={...DAYS[LIST.indexOf(k)],W:"own",k:0};DAY=PLAN.words
  const theEnd2=()=>theEnd();let ended=false}
 const tell=s=>talk(s); // a sentence in the exercises: the same voice as the words
 // The story's recorded voices. No file (offline)? Then the phone's own voice says it. Never faster than a slow reader: at least 0.45 s a word.
-const VO={},vfile=(who,t)=>"st/v/"+who+"-"+t.toLowerCase().replace(/'/g,"").replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"")+".mp3?4"; // ?2: raise it when a recording changes, or a browser keeps the old one
+const VO={},vfile=(who,t)=>"st/v/"+who+"-"+t.toLowerCase().replace(/'/g,"").replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"")+".mp3?5"; // ?2: raise it when a recording changes, or a browser keeps the old one
 const vload=(who,t)=>{const f=vfile(who,t);return VO[f]=VO[f]||fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx().decodeAudioData(b)).catch(()=>{delete VO[f];return null})};
 const vplay=async(who,t)=>{const me=run,b=await vload(who,t);if(me!==run)return true;if(!b)return false;const c=ctx();if(c.state==="suspended")await Promise.race([c.resume(),wait(400)]);if(me!==run)return true;session("playback");const s=src=c.createBufferSource();s.buffer=b;s.connect(c.destination);const end=new Promise(r=>s.onended=r);s.start();(window._rec=window._rec||[]).push(who+": "+t);await Promise.race([end,wait(b.duration*1000+1500)]);return true};
 const voiceOf=async(who,t)=>{const me=run,slow=wait(600+t.split(" ").length*450);if(!await vplay(who,t)&&me===run)await phone(t);if(me===run)await slow};
@@ -923,6 +923,7 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g=
 
 .rd .line{display:flex;align-items:center;justify-content:center;gap:10px;width:auto;border:0;color:#1e272e}.rd .line img{width:2.1em;height:2.1em;object-fit:contain;flex:none}.rd .line img[hidden]{display:none}.rd .line span{pointer-events:none}
 .rd .scene .h1 .who{z-index:2;bottom:0;left:14%;width:72%;height:72%}.rd .home.h1.open .who{transform:translate(0,4%)}
+.rd .home.h2 .who{z-index:2;left:22%;width:56%;height:56%}.rd .home.h2.open .who{transform:translateY(-84%)} /* the opossum sits on top, in front of the leaf (Brian, Dec 29) */
 .rd .line{flex-wrap:nowrap}.rd .line span{min-width:0;flex:0 1 auto}
 </style><!-- NEW LOOK --><style>body{visibility:visible;animation:none}/* NEW LOOK v0.1 (sample): one soft garden behind both apps. Shared by Fun and Step. */
 html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
