@@ -359,6 +359,7 @@ function pickVoice(){
   voice = vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny|Ava/i.test(v.name)) || vs.find(v=>/en[-_]US/i.test(v.lang)) || vs[0] || null;
 }
 if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if(ONLY && window.abcVoice && abcVoice.load){ const d = W.days[ONLY-1]; abcVoice.load([d.key, d.speak.word, d.speak.line, ...d.cards.map(c=>c.say)]); }
 function speak(text, btn){
   if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();

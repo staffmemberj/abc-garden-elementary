@@ -513,7 +513,7 @@ const TRACK=false,Track=(()=>{let last=0;
 
 const $d=i=>document.getElementById(i);
 function dbar(){return `<div class="panel day"><div class="bar"><button id="x" aria-label="Stop">×</button><div class="skills">${SKILLS.map((s,i)=>`<span class="${i===sk?"on":i<sk?"did":""}">${skIcon(i)}${s[0]}</span>`).join("")}</div><span>${dw+1} / ${DAY.length}</span></div>`}
-function startDay(k){PLAN=DAYS[LIST.indexOf(k)];DAY=PLAN.words;got={};log=[];pos=0;
+function startDay(k){PLAN=DAYS[LIST.indexOf(k)];DAY=PLAN.words;window.abcVoice&&abcVoice.load&&abcVoice.load(DAY.map(d=>d.w));got={};log=[];pos=0;
  const W=[0,1,2],K=[0,1,2,3];SEQ=PLAN.o==="word"?W.flatMap(w=>K.map(k=>[w,k])):K.flatMap(k=>W.map(w=>[w,k]));const a=(()=>{const NOPAL=["crab","chick","eagle","honeybee","opossum","orangutan"],no=[...DAY.flatMap(d=>[d.w,...d.p]),...NOPAL],a=Object.keys(ANIM.v).filter(x=>!no.includes(x)),b=a.filter(x=>!G.vis.includes(x)),c=b.length?b:a;return c[((CLASS?LIST.indexOf(mode):G.n)*7+5)%c.length]})();Buddy.start(a,ANIM.v[a],SEQ.length);play()} // word by word, or one skill for all 3 words
 const play=()=>{hush();busy=false;scrollTo(0,0);[dw,sk]=SEQ[pos];[listenCard,readCard,sayCard,writeCard][sk]()};
 const onward=()=>{++pos;Buddy.to(pos);pos<SEQ.length?play():finishDay()};
