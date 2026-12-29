@@ -111,6 +111,7 @@ const ON=()=>window.Themes&&Themes.on(),OLD=PLACES.map((p,k)=>({...p,dark:k===5,
 const lay=G=>ON()?Themes.view(G):{pl:OLD.slice(0,placeOf(Math.max(0,G.n-1,G.seen-1))+1),it:Array.from({length:Math.max(G.n,G.seen)},(_,i)=>[placeOf(i),i<ITEMS.length?i%8:0])};
 const thing=(V,i)=>ON()||i<ITEMS.length?V.pl[V.it[i][0]].items[V.it[i][1]]:item(i);
 const where=(G,z,V=lay(G))=>z.p>50?-1:ON()?Themes.when(G,z.k,V):z.p; // the place of a special sticker
+const Cap=s=>s[0].toUpperCase()+s.slice(1); // a new sentence after "Look!" (Brian, Dec 29)
 // The sound of a pack (Brian, Dec 28: "more of a celebration style chime not just the correct answer noise"): it tears, notes run up, a big chord and sparkles. A special pack gets a longer one with ta-da.
 // wake() goes in the tap itself, because an iPhone only allows sound that starts from a tap. Lengths: normal 1.7 s, special 2.4 s; the voice waits for them.
 let AX;const wake=()=>{try{AX=AX||new (window.AudioContext||window.webkitAudioContext)();if(AX.state!=="running")AX.resume()}catch(e){}};
@@ -148,7 +149,7 @@ function show(box,o){const G=o.G;window.Themes&&Themes.set(o.book&&o.book[0],o.b
   const b=tear(box,z.r?0:1,[z.src],z.m);await wait(z.r?1760:2460);await o.say(Prize.why(z));if(!box.isConnected)return;label(`You get ${z.t}!`);await o.say(`You get ${z.t}!`);if(!box.isConnected)return;b.remove();if(e){e.style.visibility="";e.classList.add("born")}await wait(1450);busy=false;if(!box.isConnected)return;draw();o.onChange&&o.onChange()}
  const label=t=>{const e=box.querySelector(".glabel");if(e)e.textContent=t};
  async function open(){if(busy)return;busy=true;const i=G.seen;G.seen++;pl=pOf(i);o.save();const V=lay(G),isNew=i>0&&(ON()||i<ITEMS.length)&&V.it.findIndex(x=>x[0]===pl)===i;wake();
-  const [t,,,pic,act]=thing(V,i),cry=ON()&&act?t[0].toUpperCase()+t.slice(1)+"!":`Look! ${t}!`;draw(isNew?`Look! ${name()}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${name()}!`);await wait(300);if(!box.isConnected)return}
+  const [t,,,pic,act]=thing(V,i),cry=ON()&&act?Cap(t)+"!":`Look! ${Cap(t)}!`;draw(isNew?`Look! ${name()}!`:"");box.querySelector(".ggift")?.remove();const e=box.querySelector(`[data-k=i${i}]`);if(e)e.style.visibility="hidden";if(isNew){await o.say(`Look! ${name()}!`);await wait(300);if(!box.isConnected)return}
   const b=tear(box,0,[/href="([^"]+)"/.exec(pic)[1]]);await wait(1760);
   if(!box.isConnected)return;label(cry);await o.say(cry);await wait(350);b.remove();if(e){e.style.visibility="";e.classList.add("born")}busy=false;if(!box.isConnected)return;await wait(700);if(box.isConnected){draw();if(free())o.say("Put it in the machine!")}o.onChange&&o.onChange()}
  // Tap = hear its name. Drag = move it. The place is kept.
@@ -158,7 +159,7 @@ function show(box,o){const G=o.G;window.Themes&&Themes.set(o.book&&o.book[0],o.b
   svg.onpointerdown=e=>{const g=e.target.closest("[data-k]");if(!g||e0)return;e.preventDefault();e0=e;k=g;moved=false;const q=at2(e),t=g.transform.baseVal[0].matrix;off=[t.e-q[0],t.f-q[1]];try{svg.setPointerCapture(e.pointerId)}catch(_){}};
   svg.onpointermove=e=>{if(!e0||e.pointerId!==e0.pointerId)return;if(!moved&&Math.hypot(e.clientX-e0.clientX,e.clientY-e0.clientY)<8)return;if(!moved){moved=true;k.classList.add("lift");svg.append(k);const im=o.book&&k.querySelector("image");H=im&&Prize.hold(im.href.baseVal,im.getBoundingClientRect(),e0.clientX,e0.clientY);if(H)k.style.opacity=0}if(H)H.to(e.clientX,e.clientY);
    const q=at2(e),x=Math.round(Math.max(18,Math.min(322,q[0]+off[0]))),y=Math.round(Math.max(60,Math.min(324,q[1]+off[1])));k.setAttribute("transform",`translate(${x},${y})`);k.dataset.xy=x+","+y};
-  svg.onpointerup=svg.onpointercancel=e=>{if(!e0||e.pointerId!==e0.pointerId)return;e0=null;if(H){const h=H,g=k,id=Prize.key(G,k.dataset.k),q=document.getElementById("nv").getBoundingClientRect(),low=e.clientY>q.top-40&&document.getElementById("mb").classList.contains("near");H=null;if(low||e.type!=="pointerup"){busy=true;h.end(e.clientX,e.clientY,e.type==="pointerup"&&Prize.plain(G,id)).then(y=>{busy=false;y?Prize.into(id):box.isConnected&&draw()});return}h.el.remove();document.getElementById("mb").classList.remove("open","near");g.style.opacity=""}if(moved){G.pt=Date.now()/1000|0;if(o.book&&window.abcSync)abcSync.moved(...o.book);G.pos[k.dataset.k]=k.dataset.xy.split(",").map(Number);o.save();if(!busy)draw()}else if(e.type==="pointerup"&&!busy){label(k.dataset.t);k.classList.remove("hop");void k.getBoundingClientRect();k.classList.add("hop");o.say(k.dataset.t)}}}
+  svg.onpointerup=svg.onpointercancel=e=>{if(!e0||e.pointerId!==e0.pointerId)return;e0=null;if(H){const h=H,g=k,id=Prize.key(G,k.dataset.k),q=document.getElementById("nv").getBoundingClientRect(),low=e.clientY>q.top-40&&document.getElementById("mb").classList.contains("near");H=null;if(low||e.type!=="pointerup"){busy=true;h.end(e.clientX,e.clientY,e.type==="pointerup"&&Prize.plain(G,id)).then(y=>{busy=false;y?Prize.into(id):box.isConnected&&draw()});return}h.el.remove();document.getElementById("mb").classList.remove("open","near");g.style.opacity=""}if(moved){G.pt=Date.now()/1000|0;if(o.book&&window.abcSync)abcSync.moved(...o.book);G.pos[k.dataset.k]=k.dataset.xy.split(",").map(Number);o.save();if(!busy)draw()}else if(e.type==="pointerup"&&!busy){label(Cap(k.dataset.t));k.classList.remove("hop");void k.getBoundingClientRect();k.classList.add("hop");o.say(k.dataset.t)}}}
  // The hidden animal: 3 quick questions, one tap each. The words are ones this kid has not met or got wrong before. Nothing on the screen says so.
  function hide(){const Q=o.review();let i=0,busy2=false;const names=G.vis.filter(a=>o.animals[a]),who=names[Math.random()*names.length|0];
   const wrap=document.createElement("div");wrap.className="gquiz";box.append(wrap);
@@ -172,7 +173,7 @@ function show(box,o){const G=o.G;window.Themes&&Themes.set(o.book&&o.book[0],o.b
    if(q.mode!=="word")o.say(q.say)};
   ask()}
  draw()}
-return {lay,where,thing,pack,tear,wake,tada,ST,show,scene,blank,ITEMS,PLACES,placeOf}})();
+return {lay,where,thing,Cap,pack,tear,wake,tada,ST,show,scene,blank,ITEMS,PLACES,placeOf}})();
 {const A={},m=document.getElementById("m"),$=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),Q=new URLSearchParams(location.search),DEMO=Q.has("demo"),GOAL=Prize.GOAL;
 // The icon and the tester button open the garden of the class that is on now (Fun 4:20-5:10, Step 5:20-6:10). At other times, or with ?pick, choose first.
 const ICON=matchMedia("(display-mode: standalone)").matches||!!navigator.standalone,PICK="/class/?pick"+(Q.has("t")?"&t":"");
@@ -220,7 +221,7 @@ function hands(b){let e0=null,x0=0,t0=0,dir=0;const w=()=>b.querySelector(".slot
  b.onpointerup=b.onpointercancel=async e=>{if(!e0||e.pointerId!==e0.pointerId)return;const s=e0;e0=null;if(dir){if(!leaf)return;const a=dir>0?leaf.a:1-leaf.a,fast=(x0-e.clientX)*dir/Math.max(1,e.timeStamp-t0)>.35,on=e.type==="pointerup"&&(a>.3||fast);turning=true;try{await fall(on?dir>0?1:0:dir>0?0:1,850)}finally{turning=false}return}
   if(e.type!=="pointerup")return;const g=s.target.closest("[data-k]");if(g)return name1(g);const r=b.getBoundingClientRect(),q=(e.clientX-r.left)/r.width;if(q<.12)turn(-1);else if(q>.88)turn(1);else if(!view)turn(1)};
  b.querySelector(".nav.l").onclick=()=>{if(!busy)turn(-1)};b.querySelector(".nav.r").onclick=()=>{if(!busy)turn(1)}}
-function name1(g){g.classList.remove("hop","born");void g.getBoundingClientRect();g.classList.add("hop");const k=g.dataset.k[0],t=g.dataset.t,q=k==="g"||k==="u"?`Who has ${t}?`:k==="c"?`We all have ${t}!`:`Look! ${t}!`;$("h").textContent=q;say(q)}
+function name1(g){g.classList.remove("hop","born");void g.getBoundingClientRect();g.classList.add("hop");const k=g.dataset.k[0],t=g.dataset.t,q=k==="g"||k==="u"?`Who has ${t}?`:k==="c"?`We all have ${t}!`:`Look! ${Garden.Cap(t)}!`;$("h").textContent=q;say(q)}
 let addAsk;const canAdd=()=>{const b=$("add");if(b&&!ICON){b.hidden=false;b.onclick=async()=>{addAsk.prompt();await addAsk.userChoice;b.hidden=true}}};
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();addAsk=e;canAdd()});
 function choose(){m.className="one";$("sw").textContent="";m.innerHTML=`<h1>Class garden</h1><button class="go" data-a="fun">Fun English</button><button class="go" data-a="step">Step English</button><button id="add" hidden>Add to Home Screen</button>`;ready();if(addAsk)canAdd();m.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>location.href=`/class/?app=${b.dataset.a}${Q.has("t")?"&t":""}`)}
@@ -232,7 +233,7 @@ function info(msg){const n=D.n-cur,in_=cur-GOAL*round(cur);$("h").textContent=ms
 // At most 5 taps, however many days the class did. A tap never jumps over the goal or the end of the book.
 async function open(){if(busy||turning||leaf||D.n<=cur)return;Garden.wake();busy=true;const from=cur,to=Math.min(D.n,cur+step,(round(cur+1)+1)*GOAL,(bookNo(cur+1)+1)*FULL),me=++run,off=()=>me!==run,N=[];for(let i=from+1;i<=to;i++)N.push(i);cur=to;keep(cur);info("New stickers from home!");
  if(bookNo(from+1)!==bookNo(from)&&from)shown=from; await goTo(viewOf(pageOf(N[0])));if(off())return;
- const pics=N.map(i=>/href="([^"]+)"/.exec(Garden.ITEMS[idx(i)][3])[1]),b=Garden.tear(B(),0,pics);await wait(1760);if(off())return;const t=N.length===1?`Look! ${Garden.ITEMS[idx(N[0])][0]}!`:`Look! ${N.length} new stickers!`;$("h").textContent=t;await say(t);await wait(500);if(off())return;b.remove();
+ const pics=N.map(i=>/href="([^"]+)"/.exec(Garden.ITEMS[idx(i)][3])[1]),b=Garden.tear(B(),0,pics);await wait(1760);if(off())return;const t=N.length===1?`Look! ${Garden.Cap(Garden.ITEMS[idx(N[0])][0])}!`:`Look! ${N.length} new stickers!`;$("h").textContent=t;await say(t);await wait(500);if(off())return;b.remove();
  for(const i of N){await goTo(viewOf(pageOf(i)));if(off())return;shown=i;lay();B().querySelector(`[data-k=i${idx(i)}]`)?.classList.add("born");await wait(260)}
  if(cur%GOAL===0){const z=Prize.art("c",cur/GOAL-1);await wait(500);await goTo(viewOf(8));if(off())return;const o=Garden.tear(B(),1,[z.src],z.m);await wait(2460);if(off())return;const t=`We did it! Everyone gets ${z.t}!`;$("h").textContent=t;await say(t);await wait(700);if(off())return;o.remove();B().querySelector(`[data-k=c${z.i%Prize.ART.c.length}]`)?.classList.add("born")}
  await wait(400);busy=false;info($("h").textContent)}
