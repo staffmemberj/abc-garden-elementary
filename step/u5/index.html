@@ -401,7 +401,7 @@ if(canTalk){getVoice();speechSynthesis.onvoiceschanged=getVoice}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function hush(){run++;if(src){try{src.stop()}catch(e){}src=null}if(canTalk){if(window._u)window._u.live=false;speechSynthesis.cancel()}}
 // talk() finishes when the voice has finished (or 3 s of silence, or 5 s if the phone never reports the end).
-function talk(w,rate=.75){if(!canTalk){quiet(true);return Promise.resolve()}return new Promise(fin=>{const u=window._u=new SpeechSynthesisUtterance(w);u.lang="en-US";if(voice)u.voice=voice;u.rate=rate;
+function talk(w,rate=.75,own){const z=!own&&recorded(w);if(z)return z;if(!canTalk){quiet(true);return Promise.resolve()}return new Promise(fin=>{const u=window._u=new SpeechSynthesisUtterance(w);u.lang="en-US";if(voice)u.voice=voice;u.rate=rate;
  let on=false;u.onstart=()=>{on=true;quiet(false)};u.onend=u.onerror=()=>fin();setTimeout(fin,5000);speechSynthesis.speak(u);setTimeout(()=>{if(!on&&window._u===u&&u.live!==false)quiet(true);if(!on)fin()},3000)})}
 // Some apps open the page without a voice (no error, just silence), so say it on the screen.
 function quiet(on){document.getElementById("quiet").hidden=!on}
@@ -489,7 +489,7 @@ const Buddy=(()=>{let el,A,N=1,at=0,t;const wait=ms=>new Promise(r=>setTimeout(r
  function to(k){if(!el||k<=at)return;at=k;place();kick('hop');el.querySelector('.bub').hidden=true}
  function bubble(s,ms=1900){if(!el)return;const b=el.querySelector('.bub');b.textContent=s;b.hidden=false;clearTimeout(t);if(ms)t=setTimeout(()=>b.hidden=true,ms)}
  // a small, high voice
- const talk=s=>Promise.race([wait(3500),new Promise(r=>{if(!('speechSynthesis'in window))return r();speechSynthesis.cancel();const u=window._b=new SpeechSynthesisUtterance(s);u.lang='en-US';const v=abcVoice();if(v)u.voice=v;u.rate=abcVoice.rate;u.onend=u.onerror=()=>r();speechSynthesis.speak(u)})]);
+ const talk=s=>window.recSay&&recSay(s)||Promise.race([wait(3500),new Promise(r=>{if(!('speechSynthesis'in window))return r();speechSynthesis.cancel();const u=window._b=new SpeechSynthesisUtterance(s);u.lang='en-US';const v=abcVoice();if(v)u.voice=v;u.rate=abcVoice.rate;u.onend=u.onerror=()=>r();speechSynthesis.speak(u)})]);
  async function echo(s,play){if(!el)return;kick('hop');bubble(s+'!');await(play?play():talk(s))}
  async function out(){if(!el)return;at=N;place();el.classList.add('out');const n=`${/^[aeiou]/.test(A)?'an':'a'} ${A}`;bubble(`Hello! I'm ${n}!`,0);await wait(450);await talk(`Hello! I'm ${n}!`)}
  function stop(){if(el)el.remove();el=null;document.body.classList.remove('hasbud')}
@@ -820,11 +820,17 @@ function roundsDay(k){PLAN={...DAYS[LIST.indexOf(k)],W:"own",k:0};DAY=PLAN.words
  const theEnd2=()=>theEnd();let ended=false}
 const tell=s=>talk(s); // a sentence in the exercises: the same voice as the words
 // The story's recorded voices. No file (offline)? Then the phone's own voice says it. Never faster than a slow reader: at least 0.45 s a word.
-const VO={},vfile=(who,t)=>"st/v/"+who+"-"+t.toLowerCase().replace(/'/g,"").replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"")+".mp3";
+const VO={},vfile=(who,t)=>"st/v/"+who+"-"+t.toLowerCase().replace(/'/g,"").replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"")+".mp3?2"; // ?2: raise it when a recording changes, or a browser keeps the old one
 const vload=(who,t)=>{const f=vfile(who,t);return VO[f]=VO[f]||fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx().decodeAudioData(b)).catch(()=>{delete VO[f];return null})};
-const voiceOf=async(who,t)=>{const me=run,slow=wait(600+t.split(" ").length*450),b=await vload(who,t);if(me!==run)return;
- if(b){const c=ctx();if(c.state==="suspended")await Promise.race([c.resume(),wait(400)]);if(me!==run)return;session("playback");const s=src=c.createBufferSource();s.buffer=b;s.connect(c.destination);const end=new Promise(r=>s.onended=r);s.start();window._story=(window._story||0)+1;await Promise.race([end,wait(b.duration*1000+1500)])}
- else await talk(t);await slow};
+const vplay=async(who,t)=>{const me=run,b=await vload(who,t);if(me!==run)return true;if(!b)return false;const c=ctx();if(c.state==="suspended")await Promise.race([c.resume(),wait(400)]);if(me!==run)return true;session("playback");const s=src=c.createBufferSource();s.buffer=b;s.connect(c.destination);const end=new Promise(r=>s.onended=r);s.start();(window._rec=window._rec||[]).push(who+": "+t);await Promise.race([end,wait(b.duration*1000+1500)]);return true};
+const voiceOf=async(who,t)=>{const me=run,slow=wait(600+t.split(" ").length*450);if(!await vplay(who,t)&&me===run)await phone(t);if(me===run)await slow};
+// Every word of this day is a recording too (Brian, Dec 29: "theres a hang where a warning says no voice here"): the browser's own voice can need seconds to start. talk() asks here first. null = not recorded.
+const RECS=new Set(["Look! It's a fox.", "Now the fox has a home!", "Who lives in the nest?", "Yes! The chick lives in the nest.", "No. The chick lives in the nest.", "Oh no! A chick lives in the nest.", "Who lives in the hive?", "Yes! The honeybee lives in the hive.", "No. The honeybee lives in the hive.", "Oh no! A honeybee lives in the hive.", "Who lives in the tree hollow?", "Yes! The opossum lives in the tree hollow.", "No. The opossum lives in the tree hollow.", "Who is hiding? Pick a bush!", "Pop it!", "Call it!", "Find it!", "You did it!", "Where's the fox?", "Where's the frog?", "Where's the nest?", "Yes! It's a fox.", "Yes! It's a frog.", "Yes! It's a nest.", "It's a fox.", "It's a frog.", "It's a nest.", "Hello! I'm an ant!", "Hello! I'm a bat!", "Hello! I'm a cat!", "Hello! I'm a chick!", "Hello! I'm a crab!", "Hello! I'm a cub!", "Hello! I'm a dog!", "Hello! I'm an eagle!", "Hello! I'm a fish!", "Hello! I'm a fox!", "Hello! I'm a frog!", "Hello! I'm a hen!", "Hello! I'm a honeybee!", "Hello! I'm an opossum!", "Hello! I'm an orangutan!", "Hello! I'm a pig!", "Hello! I'm a rat!", "Hello! I'm a slug!", "Hello! I'm a bug!", "Hello! I'm a rabbit!", "Hello! I'm a turtle!", "Hello! I'm a duck!", "Hello! I'm an owl!", "Hello! I'm a squirrel!", "Hello! I'm a sheep!", "Hello! I'm a cow!", "Hello! I'm a hedgehog!", "Hello! I'm a penguin!", "Hello! I'm a monkey!", "eagle", "chick", "nest", "opossum", "tree hollow", "honeybee", "hive", "crab", "fox", "frog", "pig", "cat", "pond", "web", "hen", "bug", "dog", "bat", "ant", "rat", "cub", "hut", "tent", "net", "mud", "slug"]);
+const recOn=()=>{try{return who==="teacher"&&UNIT_ID==="u5"&&sessionStorage.getItem("abc-rounds")==="1"}catch(e){return false}};
+function recorded(t){if(!recOn()||!RECS.has(t))return null;const me=run;return vplay("n",t).then(ok=>ok||me!==run?undefined:phone(t))}
+const phone=(t,r)=>talk(t,r,true);
+if(recOn())setTimeout(()=>RECS.forEach(t=>vload("n",t)),1500);
+window.recSay=t=>recorded(t);
 // The recording ends by itself half a second after the kid stops talking.
 function quietStop(stream){try{const c=ctx(),a=c.createAnalyser(),d=new Float32Array(a.fftSize=1024);c.createMediaStreamSource(stream).connect(a);let peak=0,floor=1,still=0,n=0;const f=()=>{if(!stream.active)return;a.getFloatTimeDomainData(d);let t=0;for(const x of d)t+=x*x;const r=Math.sqrt(t/d.length);n++;if(n<6)floor=Math.min(floor,r);peak=Math.max(peak,r);
   if(n>6&&peak>.012&&peak>floor*4){still=r<Math.max(peak*.18,floor*1.6)?still+1:0;if(still>=10&&stopRec)return stopRec()}setTimeout(f,50)};setTimeout(f,120)}catch(e){}}
