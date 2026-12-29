@@ -450,7 +450,7 @@ function lock(){const back=who;hush();who="";pill();m.className="";let got=[];
  if(back)document.getElementById("no").onclick=()=>{wrong="";use(back)};
  m.querySelectorAll("[data-s]").forEach(b=>b.onclick=async()=>{if(got.length>2)return;got.push(b.dataset.s);show();if(got.length<3)return;const c=CODES.find(c=>PASS[c].every((k,i)=>k===got[i]));ding(!!c);await wait(c?650:900);if(!m.contains(b))return;if(c)return use(c,!kids.includes(c));got=[];show();document.getElementById("lt").innerHTML='Try again. Look at the message.<small class="jp" lang="ja">もう一度、Comiru の 形を 見てね</small>'})}
 function start(k){if(!isOpen(k))return home();hello=false;mode=k;document.getElementById("wk").disabled=true;ctx();if(canTalk)speechSynthesis.speak(new SpeechSynthesisUtterance("")); // opens the voice on iPhone, as on the Fun page
- scrollTo(0,0);if(LIST.includes(k))return startDay(k);if(k==="ttt")return CLASS?teams():(T={solo:true,b:Array(9).fill(""),turn:"X",q:shuf(WORDS).sort((a,b)=>bare(a).length-bare(b).length)},board());if(k==="chain")return chain();if(k==="match")return pairs();if(k==="pop")return pop6();list=(k==="grow"?growWords():shuf(WORDS));if(k==="grow"||!CLASS)list=list.slice(0,ROUND);if(k==="mix")list.sort((a,b)=>bare(a).length-bare(b).length); // short words first
+ scrollTo(0,0);if(LIST.includes(k))return newDay()?roundsDay(k):startDay(k);if(k==="ttt")return CLASS?teams():(T={solo:true,b:Array(9).fill(""),turn:"X",q:shuf(WORDS).sort((a,b)=>bare(a).length-bare(b).length)},board());if(k==="chain")return chain();if(k==="match")return pairs();if(k==="pop")return pop6();list=(k==="grow"?growWords():shuf(WORDS));if(k==="grow"||!CLASS)list=list.slice(0,ROUND);if(k==="mix")list.sort((a,b)=>bare(a).length-bare(b).length); // short words first
  at=0;log=[];card();scrollTo(0,0)}
 // Long words show most of their letters. holes = which letters the kid puts in.
 const holes=w=>[...bare(GAPS[w]||"_".repeat(bare(w).length))].flatMap((c,i)=>c==="_"?[i]:[]);
@@ -509,7 +509,7 @@ function dbar(){return `<div class="panel day"><div class="bar"><button id="x" a
 function startDay(k){PLAN=DAYS[LIST.indexOf(k)];DAY=PLAN.words;got={};log=[];pos=0;
  const W=[0,1,2],K=[0,1,2,3];SEQ=PLAN.o==="word"?W.flatMap(w=>K.map(k=>[w,k])):K.flatMap(k=>W.map(w=>[w,k]));const a=(()=>{const NOPAL=["crab","chick","eagle","honeybee","opossum","orangutan"],no=[...DAY.flatMap(d=>[d.w,...d.p]),...NOPAL],a=Object.keys(ANIM.v).filter(x=>!no.includes(x)),b=a.filter(x=>!G.vis.includes(x)),c=b.length?b:a;return c[((CLASS?LIST.indexOf(mode):G.n)*7+5)%c.length]})();Buddy.start(a,ANIM.v[a],SEQ.length);play()} // word by word, or one skill for all 3 words
 const play=()=>{hush();busy=false;scrollTo(0,0);[dw,sk]=SEQ[pos];[listenCard,readCard,sayCard,writeCard][sk]()};
-const onward=()=>{++pos;Buddy.to(pos);pos<SEQ.length?play():finishDay()};
+const onward=()=>{if(RD)return RD.next();++pos;Buddy.to(pos);pos<SEQ.length?play():finishDay()};
 // Listen and Read: a wrong tap goes grey and the kid tries again. The first tap is the score.
 function choose(sel,right,key,after,word=right,full=v=>v,again=()=>talk(word)){let first=null;busy=false;m.querySelectorAll(sel).forEach(b=>b.onclick=async()=>{if(busy)return;const v=b.dataset.v,ok=v===right;first=first||v;hush();ding(ok);
   if(!ok){b.disabled=true;b.classList.add("no");if(key==="Listen"){const me=run;await wait(700);if(me===run)again()}return}
@@ -735,6 +735,61 @@ function end(){hush();played();
  ${CLASS?'<div class="go" style="grid-template-columns:1fr 1fr"><button id="again">Play again</button><button class="main" id="more">Back to list</button></div>':'<button class="main big" id="mg" style="margin:auto auto 0">My garden</button>'}</div>`;
  const mg=document.getElementById("mg");if(mg)mg.onclick=home;m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>say(log[b.dataset.i].w));
  if(CLASS){document.getElementById("again").onclick=()=>start(mode);document.getElementById("more").onclick=home}scrollTo(0,0)}
+// THE NEW DAY (Brian, Dec 29: "Something about it feels like a chore still" > card "Yes, write 1 word"). Plan: Step App Day Plan v0.1.
+// 4 short rounds with one action each (Pop it, Call it, Find it, Make it), then the unit game as before. The learning is the game move.
+// SAMPLE: only the test code, only from the tester menu ("abc-rounds"), only Unit 5 Day 1.
+const newDay=()=>{try{return who==="teacher"&&UNIT_ID==="u5"&&S.n===0&&sessionStorage.getItem("abc-rounds")==="1"}catch(e){return false}};
+let RD=null; // the round that writeCard belongs to
+function roundsDay(k){PLAN={...DAYS[LIST.indexOf(k)],W:"own",k:0};DAY=PLAN.words;got={};log=[];pos=0;const W=DAY.map(d=>d.w);DAY.forEach(d=>got[d.w]={});
+ const SAY=DAY.slice(0,2),PEN=DAY[2];SEQ=Array(6+SAY.length*2+DAY.length+PEN.w.length+1).fill(0);
+ const up=()=>{pos++;Buddy.to(pos);const b=m.querySelector(".bar");if(b&&b.querySelector(".trk"))Track.put(b,.8*pos/SEQ.length)};
+ const top=(i,t)=>{sk=i;dw=0;m.className="daymode rd rd"+i;return `${dbar()}<h2 class="ask">${t}</h2>`};
+ const score=(w,key,first,ok)=>{if(got[w][key]===undefined){got[w][key]=ok;log.push({w:`${key}: ${w}`,ans:first,ok})}};
+ hush();choose2();
+ // one small choice: which bush. The homework itself is set.
+ function choose2(){const no=[...DAY.flatMap(d=>[d.w,...d.p]),"crab","chick","eagle","honeybee","opossum","orangutan"],a=Object.keys(ANIM.v).filter(x=>!no.includes(x)),n=a.filter(x=>!G.vis.includes(x)),two=shuf(n.length>1?n:a).slice(0,2);
+  m.className="daymode rd rdpick";m.innerHTML=`<div class="panel day"><h1>Who is hiding?</h1><p class="what">Pick a bush!</p><div class="two">${two.map(x=>`<button data-a="${x}" aria-label="Bush"><img src="${ANIM.v[x]}" alt=""><svg viewBox="0 0 160 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#6fae58" d="M4 60C-4 36 14 26 26 30 28 10 54 6 64 18 76 2 104 4 110 20 128 12 146 24 142 38 158 40 162 52 156 60z"/><path fill="#86c26d" d="M20 60C14 46 28 38 38 42 42 28 62 28 68 38 80 28 98 30 102 42 118 36 134 46 132 60z"/></svg></button>`).join("")}</div></div>`;
+  say("Who is hiding? Pick a bush!");m.querySelectorAll(".two button").forEach(b=>b.onclick=()=>{if(b.classList.contains("on"))return;hush();const me=run,A=b.dataset.a;b.classList.add("on");setTimeout(()=>{if(me!==run)return;Buddy.start(A,ANIM.v[A],SEQ.length);popIt()},450)})}
+ // 1. LISTENING: hear it, pop it. Slow drift, no timer. Each word twice, never twice in a row.
+ function popIt(){const a=shuf(W);let b=shuf(W);while(b[0]===a[2])b=shuf(W);const Q=[...a,...b],odd=shuf([...new Set(DAY.flatMap(d=>d.p))].filter(x=>!W.includes(x)));let i=0,first=null,lock=false;
+  m.innerHTML=top(0,"Pop it!")+`<button class="say big" id="h">${EAR} Listen</button><div class="sea" id="sea"></div></div>`;$d("x").onclick=home;$d("h").onclick=()=>{if(!lock)say(Q[i])};
+  const draw=()=>{$d("sea").innerHTML=shuf([...W,odd[i%odd.length]]).map((w,j)=>`<button data-v="${w}" style="--j:${j}" aria-label="picture"><img src="${pic(w)}" alt=""></button>`).join("");
+   m.querySelectorAll(".sea button").forEach(b=>b.onclick=async()=>{if(lock||b.classList.contains("no"))return;const w=Q[i],ok=b.dataset.v===w;first=first||b.dataset.v;hush();const me=run;
+    if(!ok){ding(false);b.classList.add("no");await wait(500);if(me===run)talk(w);return}
+    lock=true;ding(true);b.classList.add("pop");score(w,"Listen",first,first===w);up();await wait(420);if(me!==run)return;first=null;if(++i<Q.length){lock=false;draw();talk(Q[i])}else{await wait(250);if(me===run)callIt(0,0)}})};
+  draw();const me=run;talk("Pop it!").then(()=>me===run&&talk(Q[0]))}
+ // 2. SPEAKING: the picture hides, the kid calls it out. 1st call: just after hearing it. 2nd call: from memory, half the picture is the clue.
+ function callIt(i,bad){const d=SAY[i];let n=0,fails=bad;
+  m.innerHTML=top(1,"Call it!")+`<div class="cov" id="hd" style="--c:0"><img src="${pic(d.w)}" alt=""><i>?</i></div><p class="word" id="wd">&nbsp;</p><div class="saybox"><button class="mic" id="mic" aria-label="Record" disabled>${skIcon(2)}</button><div class="tries" aria-hidden="true"><i></i><i></i></div><p class="msg" id="msg" aria-live="polite"></p></div><button class="main big hide0" id="nx">Next</button></div>`;
+  const msg=t=>{const e=$d("msg");if(e)e.textContent=t},mic=$d("mic"),cover=c=>$d("hd").style.setProperty("--c",c),go=()=>i+1<SAY.length?callIt(i+1,fails):findIt();$d("x").onclick=home;$d("nx").onclick=()=>{while(n++<2)up();got[d.w].Say=true;go()};
+  (async()=>{const me=run;if(i===0){await talk("Call it!");if(me!==run)return}await said(d.w,900);if(me!==run)return;cover(1);await wait(350);if(me!==run)return;mic.disabled=false;msg("Tap the red button. Say the word.")})();
+  mic.onclick=async()=>{if(mic.disabled)return;hush();const me=run;let stream;mic.disabled=true;ctx().resume();
+   try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error("none");session("play-and-record");stream=await navigator.mediaDevices.getUserMedia({audio:MIC});if(me!==run)return;
+    mic.classList.add("rec");msg("Say it now!");quietStop(stream);const buf=await recordVoice(stream,4000);mic.classList.remove("rec");stream.getTracks().forEach(t=>t.stop());session("playback");if(me!==run)return;
+    if(!buf.getChannelData(0).some(a=>Math.abs(a)>.0002))throw Error("dead microphone");const v=listenFor(buf);if(!v.heard){msg("I can't hear you. Say it louder!");return}
+    fails=0;n++;m.querySelectorAll(".tries i").forEach((e,j)=>e.classList.toggle("on",j<n));up();msg("");
+    if(n===1){cover(.5);await reopen();if(me!==run)return;await playBuf(buf,v.from,v.gain);if(me!==run)return;msg("It heard you! What is it? Call it again!")}
+    else{cover(0);$d("hd").classList.add("out");$d("wd").textContent=d.w;await reopen();if(me!==run)return;ding(true);await wait(450);if(me!==run)return;await said(d.w,900);if(me!==run)return;got[d.w].Say=true;go()}
+   }catch(e){if(me===run){if(++fails<2)msg("The microphone is off. Ask a grown-up.");else{msg("No microphone here. Say it 2 times out loud.");cover(0);$d("wd").textContent=d.w;$d("nx").classList.remove("hide0")}}}
+   finally{if(stream)stream.getTracks().forEach(t=>t.stop());session("playback");if(me===run&&$d("mic")===mic){mic.classList.remove("rec");mic.disabled=false}}}}
+ // 3. READING: no sound before the tap. The first tap is the score.
+ function findIt(){const Q=shuf(DAY);let i=0;const card=()=>{const d=Q[i];let first=null,lock=false;
+   m.innerHTML=top(2,"Read. Find it!")+`<p class="word sign">${d.w}</p><div class="choices pics">${shuf([d.w,...d.p]).map(w=>`<button data-v="${w}" aria-label="picture"><img src="${pic(w)}" alt=""></button>`).join("")}</div></div>`;$d("x").onclick=home;
+   m.querySelectorAll(".pics button").forEach(b=>b.onclick=async()=>{if(lock||b.disabled)return;const ok=b.dataset.v===d.w;first=first||b.dataset.v;hush();ding(ok);if(!ok){b.disabled=true;b.classList.add("no");return}
+    lock=true;b.classList.add("yes");score(d.w,"Read",first,first===d.w);const me=run;up();await wait(300);if(me!==run)return;await said(d.w,800);if(me!==run)return;++i<Q.length?card():makeIt()})};
+  card();talk("Find it!")}
+ // 4. WRITING: the finger demo only plays when the kid is stuck (8 seconds without a touch, or a wrong line) or taps Watch.
+ function makeIt(){dw=2;sk=3;let k=0,t;RD={next(){clearTimeout(t);RD=null;m.removeEventListener("pointerdown",idle);while(pos<SEQ.length)pos++;Buddy.to(pos);theEnd()}};
+  writeCard();m.classList.add("rd","rd3");m.style.setProperty('--pic',`url("${pic(PEN.w)}")`);
+  const mine=got[PEN.w].Write,idle=()=>{clearTimeout(t);t=setTimeout(()=>{const w=$d("w");if(RD&&w&&!w.disabled&&!busy&&!m.querySelector(".padgo.hide")){w.click();idle()}},8000)};m.addEventListener("pointerdown",idle);idle();
+  new MutationObserver((_,o)=>{if(!RD)return o.disconnect();const n=mine.filter(Boolean).length;while(k<n){k++;up()}}).observe(m,{childList:true,subtree:true})}
+ function theEnd(){hush();m.className="daymode rd";finish(mode);Buddy.out();
+  m.innerHTML=`<div class="panel day"><h1>You did it!</h1><div class="fin">${DAY.map(d=>`<div><img src="${pic(d.w)}" alt="">${d===PEN?`<span class="mine done">${[...d.w].map((c,i)=>wrote(c,i,got[d.w].Write[i],wbox(d.w))).join("")}</span>`:`<span class="word">${d.w}</span>`}<button class="ear" data-w="${d.w}" aria-label="Hear ${d.w}">${EAR}</button></div>`).join("")}</div><div class="go" style="grid-template-columns:1fr"><button class="main" id="more">Next: game</button></div></div>`;
+  m.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>say(b.dataset.w));$d("more").onclick=()=>{Buddy.stop();begin()}}}
+// The recording ends by itself half a second after the kid stops talking.
+function quietStop(stream){try{const c=ctx(),a=c.createAnalyser(),d=new Float32Array(a.fftSize=1024);c.createMediaStreamSource(stream).connect(a);let peak=0,floor=1,still=0,n=0;const f=()=>{if(!stream.active)return;a.getFloatTimeDomainData(d);let t=0;for(const x of d)t+=x*x;const r=Math.sqrt(t/d.length);n++;if(n<6)floor=Math.min(floor,r);peak=Math.max(peak,r);
+  if(n>6&&peak>.012&&peak>floor*4){still=r<Math.max(peak*.18,floor*1.6)?still+1:0;if(still>=10&&stopRec)return stopRec()}setTimeout(f,50)};setTimeout(f,120)}catch(e){}}
+
 document.getElementById("wk").onclick=change;
 Track.step(m,()=>GO||!CLASS&&!TRY&&(TRACK||who==="teacher"),()=>pos/SEQ.length);
 pill();flush();
@@ -784,6 +839,28 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g=
 @keyframes pshine{55%,to{background-position:-40% 0}}@keyframes gland{from{transform:translateX(-130px)}to{transform:translateX(130px)}}@keyframes gfade{from{opacity:0}}@keyframes pshake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}@keyframes ptear{to{transform:translate(45%,-14%) rotate(38deg);opacity:0}}@keyframes pdrop{to{transform:translateY(130%) scale(.8);opacity:0}}
 @keyframes sout{from{transform:translateY(12%) scale(.15);opacity:0}}@keyframes shine{to{background-position:-60% 0}}@keyframes gshine{0%,55%{transform:translateX(-130px)}100%{transform:translateX(130px)}}
 @media(prefers-reduced-motion:reduce){.gopen *,.born .in,.gfoil rect,.foil::after,.ggift.sp .pk::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style><style>.rd .hide0{display:none}
+.rdpick .panel{display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}.rdpick .what{font-size:20px;font-weight:800;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px auto 0;width:min(100%,460px,90vh)}.two button{position:relative;border:0;background:none;box-shadow:none;aspect-ratio:1/.95;padding:0;overflow:hidden}
+.two img{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;transform:translateY(32%);filter:brightness(0) opacity(.42);animation:rpeek 2.6s ease-in-out infinite;mix-blend-mode:normal}.two button+button img{animation-delay:-1.3s}.two svg{position:absolute;left:0;bottom:0;width:100%;height:56%;fill:initial;stroke:none}.two .on img{transform:translateY(0);filter:none;animation:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes rpeek{0%,60%,to{transform:translateY(32%)}30%{transform:translateY(22%)}}
+.sea{flex:1;min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:10px;place-items:center;margin-top:10px}
+.sea button{position:relative;height:min(100%,42vw,230px);aspect-ratio:1;border:0;border-radius:50%;padding:0;background:#fff;box-shadow:inset 0 0 0 4px #bfe0f5,inset -8px -10px 18px #d9eefb,0 6px 14px rgba(43,95,156,.16);animation:rdrift 5s calc(var(--j)*-1.3s) ease-in-out infinite,rin .3s both}
+.sea img{position:absolute;inset:17%;width:66%;height:66%;object-fit:contain;mix-blend-mode:multiply}
+.sea .pop{animation:rpop .35s forwards}.sea .no{opacity:.35;animation:none}
+@keyframes rdrift{0%,to{translate:0 0}25%{translate:6px -7px}50%{translate:-4px 5px}75%{translate:-7px -3px}}@keyframes rin{from{scale:.5;opacity:0}}@keyframes rpop{50%{scale:1.2;opacity:.9}to{scale:1.45;opacity:0}}
+.rd .cov{position:relative;margin:8px auto 0;width:min(62vw,30vh,280px);aspect-ratio:1;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 4px 0 #cfdbe4,0 8px 18px rgba(43,95,156,.08)}
+.rd .cov img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;mix-blend-mode:normal}.rd .cov i{position:absolute;inset:0;display:grid;place-items:center;background:#2b5f9c;color:#fff;font:800 72px/1 "M PLUS Rounded 1c",system-ui;transform:translateY(calc((1 - var(--c))*101%));transition:transform .35s cubic-bezier(.4,0,.3,1);place-items:start center;padding-top:14%}
+.rd .cov.out img{animation:rout .6s}@keyframes rout{40%{transform:translateY(-8%) scale(1.08)}}
+.rd1 .word{margin:6px 0 0}.rd1 .saybox{margin-top:0}.rd .sign{align-self:center;background:#fff;border-radius:18px;padding:12px 34px 4px;margin:4px auto 0;box-shadow:0 4px 0 #cfdbe4,0 8px 18px rgba(43,95,156,.08)}
+@media(max-height:600px){.rd .cov{width:min(40vw,24vh)}.rd .cov i{font-size:44px}.rd1 .word{font-size:26px;line-height:1}.rd .ask{margin:4px 0}.rd .sign{padding:6px 26px 0;font-size:32px}.sea{gap:6px;margin-top:4px}.rd0 .say{min-height:42px}}
+@media(max-height:460px){.rdpick .panel{gap:0}.two{margin-top:0;width:min(100%,74vh)}.sea button{width:min(100%,29vh)!important}.rd .word.sign{margin:0 auto}}
+@media(min-width:700px){.sea,.two{width:min(100%,640px);margin-inline:auto}.sea{grid-template:minmax(0,1fr)/repeat(4,minmax(0,1fr))}.sea button{height:auto;width:min(100%,38vh)}}
+@media(prefers-reduced-motion:reduce){.sea button,.two img{animation:none}}
+.rd3 #mine{position:relative}.rd3 #mine:before{content:"";position:absolute;left:6%;top:0;height:100%;aspect-ratio:1;background:var(--pic) center/contain no-repeat;mix-blend-mode:multiply}
+@media(min-width:700px) and (max-height:900px){.rd .cov{width:22vh}.rd .cov i{font-size:50px}}
+@media(max-width:340px){.rd1 .msg{font-size:13px}}
+@media(max-height:460px){.rd .ask{margin:0}.rd1 .panel{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;align-content:start;column-gap:16px}.rd1 .panel>:first-child,.rd1 .ask{grid-column:1/-1}.rd1 .cov{grid-column:1;width:40vh;margin:4px 0 0;justify-self:end}.rd1 .word{grid-column:1;grid-row:3;position:absolute;left:7%;top:52%}.rd1 .saybox{grid-column:2;justify-self:start;align-self:start;margin-top:6px}.rd1 #nx{grid-column:2;grid-row:4}.rd .fin{gap:4px}}
 </style><!-- NEW LOOK --><style>body{visibility:visible;animation:none}/* NEW LOOK v0.1 (sample): one soft garden behind both apps. Shared by Fun and Step. */
 html{background:linear-gradient(#dcecf7,#f4f9fc 75%) fixed}
 body{background:none!important}

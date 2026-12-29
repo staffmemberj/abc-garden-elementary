@@ -47,7 +47,8 @@ const garden=n=>{for(const a of["step","fun"])put(`${a}-garden-${T}`,{n,seen:Mat
 const acts={
  step:a=>location.href=`/step/${a[0]}/?class&go=${a[1]}`,fun:a=>{fun();wipe();location.href=`/fun/${a[0]}/?w=${a[1]}&d=${a[2]}`},url:a=>location.href=a[0],
  kid:a=>{a[0]==="fun"?fun():step();kid(true);location.href=a[0]==="fun"?`/fun/${M.fun.at(-1).u}/?home`:"/step/"},
- play:()=>{step();for(const s of M.step)put(`step-${s.u}-${T}`,{n:0,last:"",pick:"",pickDay:""});kid(true);location.href="/step/"},
+ rounds:()=>acts.play(1),
+ play:x=>{try{x===1?sessionStorage.setItem("abc-rounds","1"):sessionStorage.removeItem("abc-rounds")}catch(e){}step();for(const s of M.step)put(`step-${s.u}-${T}`,{n:0,last:"",pick:"",pickDay:""});kid(true);location.href="/step/"},
  book:()=>{try{sessionStorage.setItem("abc-book",JSON.stringify({a:"step",c:T}))}catch(e){}location.href="/book/"},
  // Open one pack, again and again: the next sticker, or the next golden animal. Packs still waiting are put away first, so only this one shows.
  pack:a=>{const k=`step-garden-${T}`,g={n:0,seen:0,pos:{},vis:[],bush:"",done:[],hard:[],...get(k,{})},sp={};for(const i in g.sp||{})if(g.sp[i].s)sp[i]=g.sp[i];g.sp=sp;
@@ -63,7 +64,7 @@ const acts={
 const b=(t,act,small)=>`<button data-a="${act}"><span>${t}</span>${small?`<small>${small}</small>`:""}</button>`,U=u=>"Unit "+u.slice(1),R=n=>[...Array(n)].map((_,i)=>i+1),w=(...x)=>`<div class="w">${x.join("")}</div>`;
 // THE MENU (Brian, Dec 28: "I also want the tester menu to be more streamlined. It's pretty hard to navigate"): one first page with six doors, then one short list. The arrow always goes one page back, and a game comes back to the page it was opened from.
 // "Waiting for your OK": things kids don't have yet. Take a line out as soon as it is live.
-const WAIT=[["Bar to the pack: quick look","url /try/bar/","Tap Next, watch the pack"],["Step: bar to the pack","play","A real day, from Day 1"],["Fun: bar to the pack","fun u8 1 1","A real day, Unit 8"],["Fun: Pop the bubble","url /try/fun/?w=1&d=1","Unit 8, Day 1"]];
+const WAIT=[["New Step day: 4 rounds","rounds","Unit 5 Day 1, with the game"],["Bar to the pack: quick look","url /try/bar/","Tap Next, watch the pack"],["Step: bar to the pack","play","A real day, from Day 1"],["Fun: bar to the pack","fun u8 1 1","A real day, Unit 8"],["Fun: Pop the bubble","url /try/fun/?w=1&d=1","Unit 8, Day 1"]];
 const D={step:["Step","Days, games","Step English"],fun:["Fun","Days","Fun English"],stickers:["Stickers","Packs, machine"],cls:["Class","Garden, events","Class garden and events"],parents:["Parents","Setup, guides","For parents"],kid:["Kid mode","From Day 1","Play like a kid"]};
 let su=M.step.at(-1).u;try{su=M.step.some(s=>s.u===sessionStorage.getItem("abc-su"))?sessionStorage.getItem("abc-su"):su}catch(e){}
 const V={
