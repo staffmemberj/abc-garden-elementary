@@ -503,7 +503,7 @@ const Buddy=(()=>{let el,A,N=1,at=0,t;const wait=ms=>new Promise(r=>setTimeout(r
  return {bush,start,to,echo,out,stop,wiggle:()=>kick('wig'),get on(){return !!el},get name(){return A}}})();
 // THE WAY TO THE PACK (Brian, Dec 29: "instead of dots, there should be a progress bar that inches closer and closer to a sticker pack that shakes more and more the closer the bar gets to it").
 // Step: the day's cards fill 80%, the game after them the rest, because the pack opens after the game. Fun: all cards of the day. The bar never goes back.
-// SAMPLE: only for the test code until Brian says yes (then: TRACK=true).
+// Step: live with the new days (Dec 29, 2026). Fun is still a SAMPLE: only for the test code until Brian says yes (then: TRACK=true).
 const TRACK=false,Track=(()=>{let last=0;
  const html='<i><b></b></i><span class="pk"><img src="/stickers/pack-body.webp" alt=""><img src="/stickers/pack-top.webp" alt=""></span>';
  // f = 0 to 1. The pack is still while the kid works (Brian, Dec 29: "The shaking is a little distracting"). It shakes once each time the bar moves, wider and longer near the end.
@@ -866,8 +866,8 @@ function voiceShow(){hush();played();cheer();m.className="daymode voicemode";scr
 
 // THE NEW DAY (Brian, Dec 29: "Something about it feels like a chore still" > card "Yes, write 1 word"). Plan: Step App Day Plan v0.1.
 // 4 short rounds with one action each (Pop it, Call it, Find it, Make it), then the unit game as before. The learning is the game move.
-// SAMPLE until Brian says yes: only the test code sees it, opened from the tester menu ("abc-rounds"). ROUNDS_LIVE=true gives it to every kid.
-const ROUNDS_LIVE=false,newDay=()=>{try{return ROUNDS_LIVE||who==="teacher"&&sessionStorage.getItem("abc-rounds")==="1"}catch(e){return ROUNDS_LIVE}};
+// LIVE for the kids since Dec 29, 2026 (Brian: "Yes"). ROUNDS_LIVE=false brings the old days back.
+const ROUNDS_LIVE=true,newDay=()=>{try{return ROUNDS_LIVE||who==="teacher"&&sessionStorage.getItem("abc-rounds")==="1"}catch(e){return ROUNDS_LIVE}};
 // THE STORIES of the new Step days (Brian, Dec 29, 2026). One per day, always Fox, Frog and Opossum (Ana, Jason, Davis) + Jane as the storyteller (n). Unit 5 Day 1 is the first story, storyIt() in rounds.js.
 // Each story uses the 3 words of its day, words from Units 1-4, and unit words only after class has had the page (step-unit-practice/Textbook_Match).
 // One line = one step:  who:"words" = says it | tap = says it and waits for the kid's tap on that thing | set = 3 things at the top | come/bye = an animal walks in/out (l, m, r)
@@ -1012,8 +1012,8 @@ function roundsDay(k){PLAN={...DAYS[LIST.indexOf(k)],W:"own",k:0};DAY=PLAN.words
  hush();choose2();
  // one small choice: which bush. The homework itself is set.
  function choose2(){const no=[...DAY.flatMap(d=>[d.w,...d.p]),...(ST?ST.s.flat(2):[]),"fox","frog","crab","chick","eagle","honeybee","opossum","orangutan"],a=Object.keys(ANIM.v).filter(x=>!no.includes(x)),n=a.filter(x=>!G.vis.includes(x)),two=shuf(n.length>1?n:a).slice(0,2);
-  m.className="daymode rd rdpick";m.innerHTML=`<div class="panel day"><h1>Who is hiding?</h1><p class="what">Pick a bush!</p><div class="two">${two.map(x=>`<button data-a="${x}" aria-label="Bush"><img src="${ANIM.v[x]}" alt="">${Buddy.bush(1)}</button>`).join("")}</div></div>`;
-  say("Who is hiding? Pick a bush!");m.querySelectorAll(".two button").forEach(b=>b.onclick=()=>{if(b.classList.contains("on"))return;hush();const me=run,A=b.dataset.a;firsts.slice(0,12).forEach(l=>vload(...l));if(ST)for(const o of ST.s)for(const x of [o[1],o[2]].flat())if(x&&/^(set|sil|pop|take|swap|come)$/.test(o[0])&&/^[a-z -]+$/.test(x)&&!ANIM.v[x])new Image().src=sp(x);b.classList.add("on");setTimeout(()=>{if(me!==run)return;Buddy.start(A,ANIM.v[A],SEQ.length);popIt()},450)})}
+  m.className="daymode rd rdpick";m.innerHTML=`<div class="panel day"><div class="bar"><button id="x" aria-label="Stop">×</button></div><h1>Who is hiding?</h1><p class="what">Pick a bush!</p><div class="two">${two.map(x=>`<button data-a="${x}" aria-label="Bush"><img src="${ANIM.v[x]}" alt="">${Buddy.bush(1)}</button>`).join("")}</div></div>`;
+  $d("x").onclick=home;say("Who is hiding? Pick a bush!");m.querySelectorAll(".two button").forEach(b=>b.onclick=()=>{if(b.classList.contains("on"))return;hush();const me=run,A=b.dataset.a;firsts.slice(0,12).forEach(l=>vload(...l));if(ST)for(const o of ST.s)for(const x of [o[1],o[2]].flat())if(x&&/^(set|sil|pop|take|swap|come)$/.test(o[0])&&/^[a-z][a-z -]+$/.test(x)&&!ANIM.v[x])new Image().src=sp(x);b.classList.add("on");setTimeout(()=>{if(me!==run)return;Buddy.start(A,ANIM.v[A],SEQ.length);popIt()},450)})}
  // 1. LISTENING: hear it, pop it. Slow drift, no timer. Each word twice, never twice in a row.
  function popIt(){const a=shuf(W);let b=shuf(W);while(b[0]===a[2])b=shuf(W);const Q=[...a,...b],odd=shuf([...new Set(DAY.flatMap(d=>d.p))].filter(x=>!W.includes(x)));let i=0,first=null,lock=false;const ask=i=>i<3?Q[i]:whereIs(Q[i]); // first the word, then the word in a question
   m.innerHTML=top(0,"Pop it!")+`<button class="say big" id="h">${EAR} Listen</button><div class="sea" id="sea"></div></div>`;firsts.forEach(l=>vload(...l));$d("x").onclick=home;$d("h").onclick=()=>{if(!lock){hush();tell(ask(i))}};
@@ -1075,7 +1075,7 @@ function roundsDay(k){PLAN={...DAYS[LIST.indexOf(k)],W:"own",k:0};DAY=PLAN.words
   new MutationObserver((_,o)=>{if(!RD)return o.disconnect();const n=mine.filter(Boolean).length;while(k<n){k++;up()}}).observe(m,{childList:true,subtree:true})}
  function theEnd(){hush();m.className="daymode rd";if(!ended){finish(mode);Buddy.out()}
   m.innerHTML=`<div class="panel day"><h1>You did it!</h1><div class="fin">${DAY.map(d=>`<div><img src="${pic(d.w)}" alt="">${d===PEN?`<span class="mine done">${[...d.w].map((c,i)=>wrote(c,i,got[d.w].Write[i],wbox(d.w))).join("")}</span>`:`<span class="word">${d.w}</span>`}<button class="ear" data-w="${d.w}" aria-label="Hear ${d.w}">${EAR}</button></div>`).join("")}</div><div class="go" style="grid-template-columns:1fr 1fr"><button id="again">Story again</button><button class="main" id="more">Next: game</button></div></div>`;
-  m.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>say(b.dataset.w));$d("more").onclick=()=>{Buddy.stop();begin()};$d("again").onclick=()=>storyIt(theEnd2,true);if(!ended){ended=true;tell("You did it!")}}
+  m.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>say(b.dataset.w));$d("more").onclick=()=>{Buddy.stop();CLASS?home():begin()};$d("again").onclick=()=>storyIt(theEnd2,true);if(!ended){ended=true;tell("You did it!")}}
  const theEnd2=()=>theEnd();let ended=false}
 // PLAYS A STORY from stories.js. Three things at the top, up to three animals below, one white line of words. A tap moves the story on; a wrong tap names what was tapped.
 function playStory(ST,next,auto,up){const slot={},act={};
@@ -1121,7 +1121,7 @@ function quietStop(stream){try{const c=ctx(),a=c.createAnalyser(),d=new Float32A
   if(n>6&&peak>.012&&peak>floor*4){still=r<Math.max(peak*.18,floor*1.6)?still+1:0;if(still>=10&&stopRec)return stopRec()}setTimeout(f,50)};setTimeout(f,120)}catch(e){}}
 
 document.getElementById("wk").onclick=change;
-Track.step(m,()=>GO||!CLASS&&!TRY&&(TRACK||who==="teacher"),()=>pos/SEQ.length);
+Track.step(m,()=>GO||!CLASS&&!TRY&&(TRACK||newDay()||who==="teacher"),()=>pos/SEQ.length);
 pill();flush();
 CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g="";try{g=sessionStorage.getItem("abc-go");sessionStorage.removeItem("abc-go")}catch(e){}return kids.includes(g)?use(g):kids.length===1?use(kids[0]):lock()})(); // the only kid on this device opens without the shapes
 }
@@ -1193,7 +1193,7 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g=
 @media(max-height:600px){.where6 .st{width:min(100%,38vh)}.where6.f .st{width:min(100%,33vh)}.where6 .ans{margin:6px 0;gap:5px;font-size:17px}.where6 .pair button{min-height:40px;padding:2px 10px}}
 @media(prefers-reduced-motion:reduce){.where6 .hop{animation:none}.where6 .an{transition:none}}
 </style><style>.rd .hide0{display:none}
-.rdpick .panel{display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}.rdpick .what{font-size:20px;font-weight:800;margin:0}
+.rdpick .panel{display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}.rdpick .panel{position:relative}.rdpick .bar{position:absolute;left:0;top:0}.rdpick .what{font-size:20px;font-weight:800;margin:0}
 .rd .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px auto 0;width:min(100%,460px,90vh)}.rd .two button{position:relative;border:0;background:none;box-shadow:none;aspect-ratio:1/.95;padding:0;overflow:hidden}
 .rd .two img{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;transform:translateY(32%);filter:brightness(0) opacity(.42);animation:rpeek 2.6s ease-in-out infinite;mix-blend-mode:normal}.rd .two button+button img{animation-delay:-1.3s}.rd .two svg{position:absolute;left:0;bottom:0;width:100%;height:auto;stroke:none}.rd .two .on img{transform:translateY(0);filter:none;animation:none;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 @keyframes rpeek{0%,60%,to{transform:translateY(32%)}30%{transform:translateY(22%)}}
