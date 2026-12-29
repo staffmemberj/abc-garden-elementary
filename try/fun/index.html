@@ -4,6 +4,7 @@
 #cur .s{transform-origin:50.04% 55.6%;animation:curs .7s .1s cubic-bezier(.3,.7,.4,1) both}#cur .l{transform-origin:51.32% 38.32%;animation:curl .6s .65s cubic-bezier(.3,1.5,.5,1) both}#cur .r{transform-origin:48.78% 38.32%;animation:curr .6s .85s cubic-bezier(.3,1.5,.5,1) both}
 #cur .w{transform-origin:50.04% 55.6%;animation:curw 1.8s 1.5s ease-in-out infinite}#cur.grown .s,#cur.grown .l,#cur.grown .r{animation:none}
 @keyframes curs{from{transform:scale(1,0)}}@keyframes curl{from{transform:rotate(55deg) scale(0)}}@keyframes curr{from{transform:rotate(-55deg) scale(0)}}@keyframes curw{25%{transform:rotate(3deg)}75%{transform:rotate(-3deg)}}
+.gbox{background:#dcecf7!important}
 @media(prefers-reduced-motion:reduce){#cur svg,#cur .w{animation:none}}</style><script src="/prizes.js"></script><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="ABC Garden">
 <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ABC Garden · Listen</title>
@@ -152,9 +153,12 @@ const watch=()=>{const e=el;t0=performance.now();holds=[];grow=frame().then(()=>
 try{const t=+sessionStorage.getItem("abc-grown");sessionStorage.removeItem("abc-grown");if(Date.now()-t<8000)el.classList.add("grown")}catch(e){}watch();
 return {hold:p=>{holds.push(p)},grown:()=>grow,
  up(){if(el)el.remove();el=T.cloneNode(true);document.body.prepend(el);watch()}, // cover the page again
+ // the garden after the exercises (Brian, Dec 29: "there is a green background over the garden. I think it should just be a loading screen if it's not ready"): only when a picture isn't here yet
+ async cover(){if(el)return;const ok=u=>{const i=new Image();i.src=u;return i.complete&&i.naturalWidth},go=()=>{if(!el){this.up();this.open()}},S=[...document.querySelectorAll(".gbox image")],P=[...document.querySelectorAll(".ggift img")];
+  if(!S.every(i=>ok(i.href.baseVal))||!P.every(i=>ok(i.src)))return go();let n=0;S.forEach(i=>i.addEventListener("load",()=>n++,{once:true}));await wait(150);if(n<S.length&&S[0]&&S[0].isConnected)go()},
  keep(){try{sessionStorage.setItem("abc-grown",Date.now())}catch(e){}}, // the page opens again at once: the sprout stays grown
  async open(){const e=el;if(!e)return;const left=ms=>wait(Math.max(0,ms-(performance.now()-t0)));await frame();await frame();await Promise.race([Promise.allSettled(holds),left(2500)]);await frame();
-  const U=[...new Set([...document.querySelectorAll(".gbox image,#nv image,main img")].map(i=>i.href?i.href.baseVal:i.src).filter(Boolean))];
+  const U=[...new Set([...document.querySelectorAll(".gbox image,#nv image,main img,.ggift img")].map(i=>i.href?i.href.baseVal:i.src).filter(Boolean))];
   await Promise.race([Promise.allSettled([...U.map(u=>{const i=new Image();i.src=u;return i.decode()}),document.fonts?document.fonts.ready:0]),left(4000)]);await grow;if(e!==el)return;el=null;e.classList.add("off");await wait(320);e.remove()}}})()</script>
 <header><div class="wrap">
  <div class="top"><img class="logo" src="../logo.png" alt="ABC Garden"><span class="wk" id="wk"></span><button class="help" id="who" aria-label="だれ？" hidden></button><button class="help" id="helpbtn" aria-label="使い方">?</button></div>
@@ -506,7 +510,7 @@ function review(){
   G.hard = G.hard.filter(h=>!Q.some(a=>h.startsWith(a.key)));
   return Q.map(a=>({w:a.w, say:a.w, mode:'pic', opts:mix([a, ...mix(speak.filter(b=>b!==a)).slice(0,2)]).map(b=>({w:b.w, img:b.img}))}));
 }
-function showGarden(box){ Garden.show(box, {G, unit:'f'+DATA[wk].unit, book:['fun',WHO], animals:ANIM.v, save:saveG, say:t=>sayAsync(t), ding:cue, bush:()=>!HOME || !nextDay(), next:true, review, today:todayJP}); }
+function showGarden(box){ Garden.show(box, {G, unit:'f'+DATA[wk].unit, book:['fun',WHO], animals:ANIM.v, save:saveG, say:t=>sayAsync(t), ding:cue, bush:()=>!HOME || !nextDay(), next:true, review, today:todayJP}); Curtain.cover(); }
 function finishDay(){
   if(!ONLY || !WHO) return;
   const ok = steps.filter(x=>x.type==='card').every(x=>pickOf(x)!==undefined), box = document.querySelector('.gd'), say = document.querySelector('.gsay');
