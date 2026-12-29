@@ -694,10 +694,10 @@ const Buddy=(()=>{let el,A,N=1,at=0,t;const wait=ms=>new Promise(r=>setTimeout(r
 // SAMPLE: only for the test code until Brian says yes (then: TRACK=true).
 const TRACK=false,Track=(()=>{let last=0;
  const html='<i><b></b></i><span class="pk"><img src="/stickers/pack-body.webp" alt=""><img src="/stickers/pack-top.webp" alt=""></span>';
- // f = 0 to 1. The shakes get wider and come more often.
+ // f = 0 to 1. The pack is still while the kid works (Brian, Dec 29: "The shaking is a little distracting"). It shakes once each time the bar moves, wider and longer near the end.
  function put(box,f,pack=true){f=Math.max(last,Math.min(1,f));let e=box.querySelector('.trk');if(!e){e=document.createElement('div');e.className='trk';e.setAttribute('role','progressbar');e.setAttribute('aria-label','Your next sticker pack');e.innerHTML=html;e.style.setProperty('--f',last);box.append(e)}
-  e.classList.toggle('gone',!pack);e.setAttribute('aria-valuenow',Math.round(f*100));e.style.setProperty('--a',(1.5+13*f**1.5).toFixed(1)+'deg');e.style.setProperty('--d',(3.6-2.6*f).toFixed(2)+'s');
-  const p=e.querySelector('.pk');if(f>last){p.style.animation='none';void p.offsetWidth;p.style.animation=''}last=f;setTimeout(()=>e.style.setProperty('--f',f),60)}
+  e.classList.toggle('gone',!pack);e.setAttribute('aria-valuenow',Math.round(f*100));e.style.setProperty('--a',(1.5+13*f**1.5).toFixed(1)+'deg');e.style.setProperty('--d',(.5+.4*f).toFixed(2)+'s');
+  const p=e.querySelector('.pk');if(f>last){p.classList.remove('sh');void p.offsetWidth;p.classList.add('sh')}last=f;setTimeout(()=>e.style.setProperty('--f',f),60)}
  // Step: every card is drawn new, so the bar goes in each time
  function step(m,on,day){const go=()=>{if(!on())return;if(/homemode|restmode/.test(m.className)){last=0;return}const b=m.querySelector('.bar');if(!b||b.querySelector('.trk'))return;const s=b.querySelector('.skills'),d=b.querySelector('.dots');if(!s&&!d)return;let f;if(s){f=.8*day();if(!f)last=0}else{const L=[...d.children];f=.8+.2*L.findIndex(x=>x.classList.contains('on'))/L.length}
    (s||d).remove();b.querySelector(':scope>span')?.remove();put(b,f)};new MutationObserver(go).observe(m,{childList:true,subtree:true});go()}
@@ -779,12 +779,12 @@ if(ASK) lock(); else if(!LOCKED && !HOME && !seen && !startAt) showHow();
 .trk{--h:52px;flex:1;display:flex;align-items:center;gap:2px;min-width:0;padding:0 2px 0 4px}
 .trk>i{flex:1;height:16px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #b9c7d2;overflow:hidden;min-width:0}
 .trk>i b{display:block;height:100%;width:calc(7% + 93%*var(--f));border-radius:99px;background:var(--blue,#2b5f9c);transition:width .6s cubic-bezier(.3,1.3,.5,1)}
-.trk .pk{flex:none;width:calc(var(--h)*.727);height:var(--h);aspect-ratio:auto;margin:-6px 0;transform-origin:50% 90%;filter:drop-shadow(0 3px 3px rgba(30,39,46,.25));animation:trk var(--d) ease-in-out infinite}
+.trk .pk{flex:none;width:calc(var(--h)*.727);height:var(--h);aspect-ratio:auto;margin:-6px 0;transform-origin:50% 90%;filter:drop-shadow(0 3px 3px rgba(30,39,46,.25))}.trk .sh{animation:trk var(--d) .15s ease-in-out}
 .trk.gone .pk{visibility:hidden}
-@keyframes trk{0%,46%,to{transform:none}6%,22%{transform:rotate(calc(var(--a)*-1))}14%,30%{transform:rotate(var(--a)) translateY(-3%)}38%{transform:rotate(calc(var(--a)*-.5))}}
+@keyframes trk{0%,to{transform:none}14%,48%{transform:rotate(calc(var(--a)*-1))}31%,65%{transform:rotate(var(--a)) translateY(-3%)}82%{transform:rotate(calc(var(--a)*-.5))}}
 .dots:has(.trk){display:flex;flex-wrap:nowrap}
 @media(max-height:600px) and (max-width:699px){.trk{--h:44px}.trk .pk{margin:-4px 0}}
-@media(prefers-reduced-motion:reduce){.trk .pk{animation:none}.trk>i b{transition:none}}
+@media(prefers-reduced-motion:reduce){.trk .sh{animation:none}.trk>i b{transition:none}}
 .trk .pk{position:relative;display:block}.trk .pk img{position:absolute;inset:0;width:100%;height:100%}
 #bud{--low:58px}.hasbud .slide{padding-bottom:calc(clamp(50px,13vh,104px) + 4px)}
 .stage{position:relative;flex:1;width:100%;min-height:170px;touch-action:pan-x}
