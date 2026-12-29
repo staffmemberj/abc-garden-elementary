@@ -490,6 +490,19 @@ const Buddy=(()=>{let el,A,N=1,at=0,t;const wait=ms=>new Promise(r=>setTimeout(r
  async function out(){if(!el)return;at=N;place();el.classList.add('out');const n=`${/^[aeiou]/.test(A)?'an':'a'} ${A}`;bubble(`Hello! I'm ${n}!`,0);await wait(450);await talk(`Hello! I'm ${n}!`)}
  function stop(){if(el)el.remove();el=null;document.body.classList.remove('hasbud')}
  return {start,to,echo,out,stop,wiggle:()=>kick('wig'),get on(){return !!el},get name(){return A}}})();
+// THE WAY TO THE PACK (Brian, Dec 29: "instead of dots, there should be a progress bar that inches closer and closer to a sticker pack that shakes more and more the closer the bar gets to it").
+// Step: the day's cards fill 80%, the game after them the rest, because the pack opens after the game. Fun: all cards of the day. The bar never goes back.
+// SAMPLE: only for the test code until Brian says yes (then: TRACK=true).
+const TRACK=false,Track=(()=>{let last=0;
+ const html='<i><b></b></i><span class="pk"><img src="/stickers/pack-body.webp" alt=""><img src="/stickers/pack-top.webp" alt=""></span>';
+ // f = 0 to 1. The shakes get wider and come more often.
+ function put(box,f,pack=true){f=Math.max(last,Math.min(1,f));let e=box.querySelector('.trk');if(!e){e=document.createElement('div');e.className='trk';e.setAttribute('role','progressbar');e.setAttribute('aria-label','Your next sticker pack');e.innerHTML=html;e.style.setProperty('--f',last);box.append(e)}
+  e.classList.toggle('gone',!pack);e.setAttribute('aria-valuenow',Math.round(f*100));e.style.setProperty('--a',(1.5+13*f**1.5).toFixed(1)+'deg');e.style.setProperty('--d',(3.6-2.6*f).toFixed(2)+'s');
+  const p=e.querySelector('.pk');if(f>last){p.style.animation='none';void p.offsetWidth;p.style.animation=''}last=f;setTimeout(()=>e.style.setProperty('--f',f),60)}
+ // Step: every card is drawn new, so the bar goes in each time
+ function step(m,on,day){const go=()=>{if(!on())return;if(/homemode|restmode/.test(m.className)){last=0;return}const b=m.querySelector('.bar');if(!b||b.querySelector('.trk'))return;const s=b.querySelector('.skills'),d=b.querySelector('.dots');if(!s&&!d)return;let f;if(s){f=.8*day();if(!f)last=0}else{const L=[...d.children];f=.8+.2*L.findIndex(x=>x.classList.contains('on'))/L.length}
+   (s||d).remove();b.querySelector(':scope>span')?.remove();put(b,f)};new MutationObserver(go).observe(m,{childList:true,subtree:true});go()}
+ return {put,step}})();
 
 const $d=i=>document.getElementById(i);
 function dbar(){return `<div class="panel day"><div class="bar"><button id="x" aria-label="Stop">×</button><div class="skills">${SKILLS.map((s,i)=>`<span class="${i===sk?"on":i<sk?"did":""}">${skIcon(i)}${s[0]}</span>`).join("")}</div><span>${dw+1} / ${DAY.length}</span></div>`}
@@ -723,6 +736,7 @@ function end(){hush();played();
  const mg=document.getElementById("mg");if(mg)mg.onclick=home;m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>say(log[b.dataset.i].w));
  if(CLASS){document.getElementById("again").onclick=()=>start(mode);document.getElementById("more").onclick=home}scrollTo(0,0)}
 document.getElementById("wk").onclick=change;
+Track.step(m,()=>GO||!CLASS&&!TRY&&(TRACK||who==="teacher"),()=>pos/SEQ.length);
 pill();flush();
 CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g="";try{g=sessionStorage.getItem("abc-go");sessionStorage.removeItem("abc-go")}catch(e){}return kids.includes(g)?use(g):kids.length===1?use(kids[0]):lock()})(); // the only kid on this device opens without the shapes
 }
@@ -736,6 +750,16 @@ CLASS?home():TRY&&!/[?&]login\b/.test(location.search)?use("eagle"):(()=>{let g=
 #bud.out img{height:100%;transform:none}#bud.out .win{overflow:visible;animation:bout 1s .1s 2}#bud.out svg{height:26%}#bud.out .bub{left:50%;bottom:calc(100% + 4px);transform:translateX(-50%)}
 @keyframes bhop{40%{transform:translateY(-10%)}}@keyframes bout{30%{transform:translateY(-22%)}60%{transform:none}}@keyframes brus{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}@keyframes bwig{25%{rotate:-6deg}75%{rotate:6deg}}
 @media(prefers-reduced-motion:reduce){#bud *{animation:none!important;transition:none!important}}
+.trk{--h:52px;flex:1;display:flex;align-items:center;gap:2px;min-width:0;padding:0 2px 0 4px}
+.trk>i{flex:1;height:16px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #b9c7d2;overflow:hidden;min-width:0}
+.trk>i b{display:block;height:100%;width:calc(7% + 93%*var(--f));border-radius:99px;background:var(--blue,#2b5f9c);transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+.trk .pk{flex:none;width:calc(var(--h)*.727);height:var(--h);aspect-ratio:auto;margin:-6px 0;transform-origin:50% 90%;filter:drop-shadow(0 3px 3px rgba(30,39,46,.25));animation:trk var(--d) ease-in-out infinite}
+.trk.gone .pk{visibility:hidden}
+@keyframes trk{0%,46%,to{transform:none}6%,22%{transform:rotate(calc(var(--a)*-1))}14%,30%{transform:rotate(var(--a)) translateY(-3%)}38%{transform:rotate(calc(var(--a)*-.5))}}
+.dots:has(.trk){display:flex;flex-wrap:nowrap}
+@media(max-height:600px) and (max-width:699px){.trk{--h:44px}.trk .pk{margin:-4px 0}}
+@media(prefers-reduced-motion:reduce){.trk .pk{animation:none}.trk>i b{transition:none}}
+.trk .pk{position:relative;display:block}.trk .pk img{position:absolute;inset:0;width:100%;height:100%}
 .hasbud .bigpic{height:14vh}@media(min-width:700px){.hasbud .bigpic{height:12vh!important;min-height:0!important}.hasbud .day .word{font-size:44px;margin-block:4px}.hasbud .day .mic{width:68px;height:68px}}@media(max-height:600px){.hasbud .fin{gap:4px}.hasbud .fin>div{padding-block:2px}}.hasbud main.daymode:has(.fin){padding-bottom:calc(clamp(50px,13vh,104px) + 58px)}
 .hasbud main.daymode{padding-bottom:calc(clamp(50px,13vh,104px) + 4px)}
 @media(max-height:600px){.hasbud .bigpic{height:12vh!important;min-height:56px!important}}
