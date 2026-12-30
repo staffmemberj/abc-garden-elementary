@@ -588,7 +588,7 @@ function sayAsync(text){
 async function playModel(name){
   if(AUDIO.includes(name)){
     try{
-      clips[name] = clips[name] || await fetch(`audio/${name}.mp3?v=6`).then(r=>r.arrayBuffer()).then(b=>ctx().decodeAudioData(b));
+      clips[name] = clips[name] || await fetch(`audio/${name}.mp3?v=7`).then(r=>r.arrayBuffer()).then(b=>ctx().decodeAudioData(b));
       return await playBuf(clips[name]);
     }catch(e){}
   }
